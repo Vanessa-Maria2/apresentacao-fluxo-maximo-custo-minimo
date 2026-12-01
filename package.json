@@ -1,0 +1,11 @@
+{
+  "name": "fluxo-maximo-custo-minimo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Página educacional interativa sobre o problema do fluxo máximo de custo mínimo (Grafos, DIM0549, UFRN).",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "python3 -m http.server 8000"
+  }
+}

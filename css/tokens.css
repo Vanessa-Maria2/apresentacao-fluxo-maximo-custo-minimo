@@ -1,0 +1,32 @@
+/* Convenções visuais (herdadas do roteiro da apresentação) */
+:root {
+  --ink: #1b2130;
+  --ink-2: #4a5263;
+  --muted: #5b6474;
+  --bg: #ffffff;
+  --surface: #f4f6f9;
+  --surface-2: #e9edf3;
+  --line: #d3d9e2;
+
+  --edge: #343b4a;        /* aresta da rede / residual de ida */
+  --rev: #c2410c;         /* residual de volta (laranja) */
+  --rev-bg: #fff1e6;
+  --path: #6d28d9;        /* caminho escolhido (roxo) */
+  --path-bg: #f1eafe;
+  --sat: #b91c1c;         /* aresta saturada (vermelho) */
+  --cost: #9d174d;        /* custo por unidade (magenta escuro, legível em projetor) */
+  --gap: #0e7490;         /* a lacuna do esqueleto */
+  --gap-bg: #d9f3f8;
+  --good: #15803d;
+  --good-bg: #e6f6ec;
+  --cut: #0369a1;
+  --cut-bg: #e0f0fb;
+  --warn: #a16207;
+
+  --radius: 10px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, "Liberation Mono", monospace;
+  --fs: 18px;
+  --topbar: 56px;
+  --sidebar: 250px;
+}

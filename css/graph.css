@@ -1,0 +1,48 @@
+/* Desenho dos grafos (SVG) */
+.graph { width: 100%; height: auto; display: block; overflow: visible; font-family: var(--font); }
+.graph .edge-line { fill: none; stroke: var(--edge); stroke-width: 2.4; }
+.graph .edge-hit { fill: none; stroke: transparent; stroke-width: 18; }
+.graph .edge[tabindex] { cursor: pointer; }
+.graph .edge[tabindex]:focus-visible .edge-line, .graph .edge[tabindex]:hover .edge-line { stroke-width: 4; }
+.graph .edge:focus { outline: none; }
+.graph .arrowhead { fill: var(--edge); }
+
+.graph .edge.is-empty .edge-line { stroke: #8a93a3; }
+.graph .edge.is-rev .edge-line { stroke: var(--rev); stroke-dasharray: 8 5; }
+.graph .arrow-rev { fill: var(--rev); }
+.graph .edge.is-sat .edge-line { stroke: var(--sat); stroke-width: 4; }
+.graph .arrow-sat { fill: var(--sat); }
+.graph .edge.is-path .edge-line { stroke: var(--path); stroke-width: 6; }
+.graph .arrow-path { fill: var(--path); }
+.graph .edge.is-undo .edge-line { stroke: var(--rev); stroke-width: 6; stroke-dasharray: 10 6; }
+.graph .edge.is-bottleneck .edge-line { stroke: var(--path); stroke-width: 9; animation: pulse 1s ease-in-out 2; }
+.graph .edge.is-cycle .edge-line { stroke: var(--good); stroke-width: 6; }
+.graph .arrow-cycle { fill: var(--good); }
+.graph .edge.is-cut .edge-line { stroke: var(--cut); stroke-width: 5; stroke-dasharray: 3 5; stroke-linecap: round; }
+.graph .arrow-cut { fill: var(--cut); }
+.graph .edge.is-diff .edge-line { stroke-width: 5; }
+.graph .edge.is-selected .edge-line { stroke: var(--gap); stroke-width: 6; }
+.graph .edge.is-bad .edge-line { stroke: var(--sat); stroke-width: 6; stroke-dasharray: 4 4; }
+.graph .arrow-muted { fill: #8a93a3; }
+@keyframes pulse { 50% { stroke-width: 4; } }
+
+.graph .edge-label-bg { fill: #fff; fill-opacity: .9; font-size: 18px; }
+.graph .edge-label { font-size: 18px; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.graph .edge-label .lbl-cost { fill: var(--cost); }
+.graph .edge-label.is-rev .lbl-cap { fill: var(--rev); }
+.graph .edge-label.is-path .lbl-cap { fill: var(--path); }
+.graph .edge-label.is-sat .lbl-cap { fill: var(--sat); }
+
+.graph .node circle { fill: #fff; stroke: var(--ink); stroke-width: 2.5; }
+.graph .node.is-source circle, .graph .node.is-sink circle { fill: var(--surface-2); stroke-width: 3.5; }
+.graph .node.in-cut circle { fill: var(--cut-bg); stroke: var(--cut); }
+.graph .node.is-selected circle { stroke: var(--gap); stroke-width: 5; fill: var(--gap-bg); }
+.graph .node.is-fixed circle { fill: var(--surface-2); stroke: var(--muted); stroke-width: 4; }
+.graph .node-label { font-size: 19px; font-weight: 700; fill: var(--ink); pointer-events: none; }
+.graph .node-label.long { font-size: 12px; }
+.graph .node[tabindex] { cursor: pointer; }
+.graph .node[tabindex]:focus-visible circle, .graph .node[tabindex]:hover circle { stroke: var(--gap); stroke-width: 4; }
+.graph .node.draggable { cursor: grab; touch-action: none; }
+.graph .node:focus { outline: none; }
+.graph .badge rect { fill: var(--path); }
+.graph .badge text { fill: #fff; font-size: 16px; font-weight: 700; font-family: var(--mono); }
