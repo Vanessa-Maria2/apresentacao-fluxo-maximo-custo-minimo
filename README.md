@@ -2,7 +2,7 @@
 
 Material da apresentação de Grafos (DIM0549, UFRN). A página tem dois modos:
 
-- **Apresentação** (`?modo=apresentacao`): cenas em tela cheia, roteiro de 18 min + 2 min de folga.
+- **Apresentação** (`?modo=apresentacao`): 18 cenas (os 19 slides do roteiro; o simulador cobre os slides 15 e 16), cerca de 22 min. Cada cena é um palco 16:9 de 1280 × 720 px escalado para a tela: no projetor, tudo cabe sem rolar.
 - **Estudo** (`?modo=estudo`): todas as seções abertas, com explicações, exercícios, glossário e referências.
 
 Os algoritmos rodam de verdade no navegador: o simulador aceita qualquer rede editada.
@@ -43,14 +43,25 @@ Os testes conferem os números dos slides (iterações 3, 5, 6, 8 → custo 25),
 | F | tela cheia |
 | T | cronômetro (total e da cena, amarelo nos 15 s finais) |
 | N | janela de notas do apresentador |
+| M | mostra/esconde a barra do topo (ela também aparece com o mouse no alto da tela) |
 
 Passadores de slides enviam PageDown/PageUp e funcionam direto.
+
+## Conferir o Modo Apresentação
+
+Com a página aberta em `?modo=apresentacao`, rode no console do navegador:
+
+```js
+const qa = await import('/tools/qa-apresentacao.js'); await qa.run();
+```
+
+O script percorre todas as cenas e todos os passos e lista o que sai do palco 16:9, textos abaixo de 20 px (do palco de 1280 × 720) e rótulos de aresta sobrepostos.
 
 ## Organização
 
 ```
 index.html              estrutura das seções e cenas
-css/                    tokens (cores e convenções), layout, grafos
+css/                    tokens (cores e convenções), layout, grafos; apresentacao.css = o palco 16:9 e o layout de cada cena
 js/core/                rede e grafo residual (pares ida/volta)
 js/algorithms/          esqueleto de Ford-Fulkerson + buscas (DFS, BFS, Bellman-Ford, Dijkstra com potenciais),
                         caminhos mínimos passo a passo, verificação de ciclos negativos

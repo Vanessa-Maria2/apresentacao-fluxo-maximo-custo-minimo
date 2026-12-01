@@ -65,3 +65,14 @@
 .graph .edge.is-rev .edge-flow { stroke: var(--rev); }
 .graph .edge.is-sat .edge-flow { stroke: #fff; opacity: .85; }
 @keyframes flow-dots { to { stroke-dashoffset: -22; } }
+
+/* arestas residuais de capacidade 0: aparecem tracejadas e esmaecidas (nunca somem) */
+.graph .edge.is-zero .edge-line { stroke: #b4bcc5; stroke-width: 1.8; stroke-dasharray: 6 5; }
+.graph .edge.is-zero.is-rev .edge-line { stroke: #edb98a; }
+.graph .arrow-zero { fill: #b4bcc5; }
+.graph .arrow-zerorev { fill: #edb98a; }
+.graph .edge-label.is-zero .lbl-cap { fill: #9aa3ad; }
+.graph .edge-label.is-zero.is-rev .lbl-cap { fill: #e0a774; }
+.graph .edge-label.is-zero .lbl-cost { fill: #d49ab4; }
+/* vértices alcançáveis a partir de s no residual final (o lado de s do corte) */
+.graph .node.in-reach circle { fill: var(--good-bg); stroke: var(--good); }
