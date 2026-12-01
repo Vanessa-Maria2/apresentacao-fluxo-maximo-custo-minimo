@@ -2,8 +2,8 @@
 // Um "modelo" descreve o que desenhar:
 //   { nodes: [{ id, x, y, cls?, badge? }], edges: [{ key, from, to, label: [{text, cls}], cls: [], title? }] }
 // networkModel() e residualModel() traduzem o estado do algoritmo nesse modelo.
-import { buildArcs, residualCap } from '../core/residual.js?v=202612012312';
-import { edgeName } from '../core/network.js?v=202612012312';
+import { buildArcs, residualCap } from '../core/residual.js?v=202612012341';
+import { edgeName } from '../core/network.js?v=202612012341';
 
 const NS = 'http://www.w3.org/2000/svg';
 const R = 22;
