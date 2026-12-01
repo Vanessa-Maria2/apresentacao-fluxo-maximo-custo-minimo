@@ -59,39 +59,78 @@ export function w1Solutions(el) {
 
 // ---------- W2: rede com fluxo de valor 3, clicável ----------
 export function w2Flow(el) {
-  const root = h(`<div class="w w2"><div class="w-grid"><div data-ref="g" class="panel"></div>
-    <div><p class="hint">Clique num vértice ou numa aresta.</p><div class="info" data-ref="info" aria-live="polite"></div>
-    <p class="formula">Valor do fluxo = o que sai de <b>s</b> = 2 + 1 = <b>3</b></p></div></div></div>`);
+  const root = h(`<div class="w w2">
+    <div data-ref="g" class="panel w2-graph"></div>
+    <p class="hint">Clique num vértice ou numa aresta · clique no fundo ou <kbd>Esc</kbd> para limpar</p>
+    <div class="w2-card" data-ref="info" aria-live="polite"></div>
+  </div>`);
   el.appendChild(root);
   const r = refs(root);
   const f = DIAMOND_FLOWS.valor3;
+  const scene = el.closest('.scene') || document;
   let sel = null;
   const view = createGraphView(r.g, {
     label: 'Rede com um fluxo válido de valor 3',
-    onNodeClick: (id) => { sel = { node: id }; draw(); },
-    onEdgeClick: (key) => { sel = { edge: Number(key.slice(1)) }; draw(); },
+    onNodeClick: (id) => { sel = sel && sel.node === id ? null : { node: id }; draw(); },
+    onEdgeClick: (key) => { const i = Number(key.slice(1)); sel = sel && sel.edge === i ? null : { edge: i }; draw(); },
   });
-  const nodeInfo = (id) => {
-    if (id === 's') return '<b>s</b> é a <b>fonte</b>: de onde o fluxo sai. Saem 2 + 1 = 3.';
-    if (id === 't') return '<b>t</b> é o <b>sumidouro</b>: onde o fluxo chega. Chegam 1 + 2 = 3.';
+  // clique no fundo do desenho limpa a seleção
+  view.svg.addEventListener('click', (ev) => { if (!ev.target.closest('.node, .edge') && sel) { sel = null; draw(); } });
+  root.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && sel) { sel = null; draw(); } });
+
+  const chips = (vals, cls) => vals.map((v) => `<span class="num ${cls}">${v}</span>`).join('<span class="op">+</span>');
+  const nodeCard = (id) => {
     const ins = DIAMOND.edges.map((e, i) => (e.to === id ? f[i] : null)).filter((x) => x !== null);
     const outs = DIAMOND.edges.map((e, i) => (e.from === id ? f[i] : null)).filter((x) => x !== null);
+    if (id === 's') return `<div class="card-head src"><span class="badge-node">s</span><b>Fonte</b><span class="tag">de onde o fluxo sai</span></div>
+      <div class="eq"><span class="eq-label out">sai</span>${chips(outs, 'out')}<span class="op">=</span><span class="num total">${outs.reduce((a, b) => a + b, 0)}</span></div>
+      <p class="card-foot">Esse é o <b>valor do fluxo</b>.</p>`;
+    if (id === 't') return `<div class="card-head snk"><span class="badge-node">t</span><b>Sumidouro</b><span class="tag">onde o fluxo chega</span></div>
+      <div class="eq"><span class="eq-label in">chega</span>${chips(ins, 'in')}<span class="op">=</span><span class="num total">${ins.reduce((a, b) => a + b, 0)}</span></div>
+      <p class="card-foot">Chega em t exatamente o que saiu de s.</p>`;
     const { inflow, outflow } = balance(DIAMOND, f, id);
-    return `<b>Conservação em ${id}:</b> entra ${ins.join(' + ')} = ${inflow}; sai ${outs.join(' + ')} = ${outflow}. ${inflow === outflow ? '✓ o que entra é igual ao que sai.' : '✗'}`;
+    const ok = inflow === outflow;
+    return `<div class="card-head"><span class="badge-node">${id}</span><b>Conservação em ${id}</b><span class="check ${ok ? 'ok' : 'bad'}">${ok ? '✓ válido' : '✗ inválido'}</span></div>
+      <div class="eq"><span class="eq-label in">entra</span>${chips(ins, 'in')}<span class="op">=</span><span class="num in strong">${inflow}</span></div>
+      <div class="eq"><span class="eq-label out">sai</span>${chips(outs, 'out')}<span class="op">=</span><span class="num out strong">${outflow}</span></div>
+      <p class="card-foot">${ok ? 'O que entra é igual ao que sai.' : 'O que entra é diferente do que sai.'}</p>`;
+  };
+  const edgeCard = (i) => {
+    const e = DIAMOND.edges[i];
+    const x = f[i];
+    const sat = x === e.cap;
+    return `<div class="card-head"><span class="badge-edge">${edgeName(e)}</span><b>Capacidade</b><span class="check ${x <= e.cap ? 'ok' : 'bad'}">${x <= e.cap ? '✓ válido' : '✗ excede'}</span></div>
+      <div class="bar" role="img" aria-label="${x} de ${e.cap}">${Array.from({ length: e.cap }, (_, k) => `<span class="${k < x ? 'used' : 'free'}"></span>`).join('')}</div>
+      <div class="bar-legend"><span><i class="used"></i> fluxo <b>${x}</b></span><span><i class="free"></i> folga <b>${e.cap - x}</b></span><span>capacidade <b>${e.cap}</b></span></div>
+      <p class="card-foot">${sat ? 'Aresta <b class="sat-word">saturada</b>: não cabe mais nada.' : `Ainda cabe${e.cap - x > 1 ? 'm' : ''} ${e.cap - x}.`}</p>`;
   };
   const draw = () => {
-    const nodeCls = sel && sel.node ? { [sel.node]: ['is-selected'] } : {};
-    const edgeCls = sel && sel.edge !== undefined ? { [sel.edge]: ['is-selected'] } : {};
+    const nodeCls = {};
+    const edgeCls = {};
+    if (sel && sel.node) {
+      nodeCls[sel.node] = ['is-selected'];
+      DIAMOND.edges.forEach((e, i) => {
+        if (e.to === sel.node) edgeCls[i] = ['is-in'];
+        if (e.from === sel.node) edgeCls[i] = ['is-out'];
+      });
+    } else if (sel && sel.edge !== undefined) edgeCls[sel.edge] = ['is-selected'];
     view.render(networkModel(DIAMOND, f, { showCost: false, nodeCls, edgeCls }));
-    if (!sel) r.info.innerHTML = 'Rótulo <code>2/3</code>: passam 2 unidades numa aresta que comporta 3.';
-    else if (sel.node) r.info.innerHTML = nodeInfo(sel.node);
-    else {
-      const e = DIAMOND.edges[sel.edge];
-      const x = f[sel.edge];
-      r.info.innerHTML = `<b>${edgeName(e)}</b>: fluxo ${x}, capacidade ${e.cap}. ${x <= e.cap ? '✓ não passa da capacidade.' : ''} Folga: ${e.cap - x}${x === e.cap ? ' (aresta <b>saturada</b>)' : ''}.`;
-    }
+    r.info.classList.remove('enter');
+    void r.info.offsetWidth; // reinicia a animação de entrada
+    r.info.classList.add('enter');
+    r.info.dataset.kind = !sel ? 'none' : sel.node ? 'node' : 'edge';
+    r.info.innerHTML = !sel
+      ? `<div class="card-head"><b>Como ler o desenho</b></div>
+         <p class="label-demo"><span class="lbl">2/3</span> passam <b>2</b> unidades numa aresta que comporta <b>3</b>.</p>
+         <div class="eq"><span class="eq-label out">valor do fluxo</span><span class="num out">2</span><span class="op">+</span><span class="num out">1</span><span class="op">=</span><span class="num total">3</span></div>
+         <p class="card-foot">É o que sai de s.</p>`
+      : sel.node ? nodeCard(sel.node) : edgeCard(sel.edge);
+    // liga a resposta à regra correspondente no texto ao lado
+    scene.querySelectorAll('[data-rule]').forEach((li) => li.classList.remove('active'));
+    if (sel && sel.node && sel.node !== 's' && sel.node !== 't') scene.querySelector('[data-rule="cons"]')?.classList.add('active');
+    if (sel && sel.edge !== undefined) scene.querySelector('[data-rule="cap"]')?.classList.add('active');
   };
-  const seq = [{ node: 'a' }, { node: 'b' }];
+  const seq = [{ node: 'a' }, { node: 'b' }, { edge: 0 }];
   let i = -1;
   registerStepper(el, {
     next: () => { if (i >= seq.length - 1) return false; sel = seq[++i]; draw(); return true; },
@@ -440,7 +479,19 @@ export function w8Cycle(el) {
   draw();
 }
 
+// ---------- A ideia central: revela os dois ramos com o passador ----------
+export function wIdeia(el) {
+  let shown = 0; // 0: só a lacuna · 1: + velocidade · 2: + custo
+  const set = (n) => { shown = n; el.dataset.shown = String(n); };
+  registerStepper(el, {
+    next: () => { if (shown >= 2) return false; set(shown + 1); return true; },
+    prev: () => { if (shown <= 0) return false; set(shown - 1); return true; },
+  });
+  set(0);
+}
+
 export const WIDGETS = {
+  ideia: wIdeia,
   w1: w1Solutions, w2: w2Flow, pair: wResidualPair, w4: w4Manual, w5: w5Race, w7: w7Dijkstra, w8: w8Cycle,
 };
 

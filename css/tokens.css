@@ -22,6 +22,14 @@
   --cut: #0369a1;
   --cut-bg: #e0f0fb;
   --warn: #a16207;
+  --in: #0f766e;          /* fluxo que entra num vértice */
+  --in-bg: #ddf4f0;
+  --out: #7c3aed;         /* fluxo que sai de um vértice */
+  --out-bg: #efe7ff;
+  --max-1: #4c1d95;       /* tons do destaque “fluxo máximo” */
+  --max-2: #6d28d9;
+  --max-3: #a78bfa;
+  --max-bg: #f5f0ff;
 
   --radius: 10px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

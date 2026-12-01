@@ -16,7 +16,7 @@ function el(tag, attrs = {}, parent) {
   return node;
 }
 
-const MARKERS = ['base', 'path', 'sat', 'rev', 'cycle', 'muted', 'cut'];
+const MARKERS = ['base', 'path', 'sat', 'rev', 'cycle', 'muted', 'cut', 'in', 'out', 'sel'];
 
 export function createGraphView(container, opts = {}) {
   const { width = 600, height = 340, label = 'Grafo', onEdgeClick, onNodeClick, onNodeDrag } = opts;
@@ -74,11 +74,11 @@ export function createGraphView(container, opts = {}) {
       const ex = p2.x + ((cx - p2.x) / d2) * (R + 3), ey = p2.y + ((cy - p2.y) / d2) * (R + 3);
       const d = bend ? `M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}` : `M${sx} ${sy}L${ex} ${ey}`;
       const cls = e.cls || [];
-      const marker = ['cycle', 'path', 'cut', 'sat', 'rev', 'muted'].find((c) => cls.includes(`is-${c}`)) || 'base';
+      const marker = ['in', 'out', 'selected', 'cycle', 'path', 'cut', 'sat', 'rev', 'muted'].find((c) => cls.includes(`is-${c}`)) || 'base';
       const g = el('g', { class: `edge ${cls.join(' ')}`, 'data-key': e.key }, gEdges);
       if (e.title) el('title', {}, g).textContent = e.title;
       el('path', { d, class: 'edge-hit' }, g);
-      el('path', { d, class: 'edge-line', 'marker-end': `url(#${id}-${marker})` }, g);
+      el('path', { d, class: 'edge-line', 'marker-end': `url(#${id}-${marker === 'selected' ? 'sel' : marker})` }, g);
       if (onEdgeClick) {
         g.setAttribute('tabindex', '0');
         g.setAttribute('role', 'button');
