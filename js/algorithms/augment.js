@@ -1,9 +1,9 @@
 // O método de Ford-Fulkerson. A estratégia de busca é o "critério" de escolha do caminho.
 // A execução devolve um RASTRO: lista de passos com o estado completo em cada um.
 // A interface só percorre esse rastro (avançar, voltar, comparar).
-import { zeroFlow, flowCost, flowValue, edgeName } from '../core/network.js?v=202612012259';
-import { buildArcs, residualCap, pathNodes, pathCost, bottleneck, applyPath, minCut, arcName } from '../core/residual.js?v=202612012259';
-import { STRATEGIES } from './search.js?v=202612012259';
+import { zeroFlow, flowCost, flowValue, edgeName } from '../core/network.js?v=202612012312';
+import { buildArcs, residualCap, pathNodes, pathCost, bottleneck, applyPath, minCut, arcName } from '../core/residual.js?v=202612012312';
+import { STRATEGIES } from './search.js?v=202612012312';
 
 export const PSEUDO_LINES = [
   '{NOME}(rede, origem, destino):',

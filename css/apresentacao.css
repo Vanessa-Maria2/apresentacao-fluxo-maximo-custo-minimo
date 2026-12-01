@@ -39,8 +39,8 @@ html.pres { font-size: 24px; }
 }
 .modo-apresentacao .scene.current { display: flex; }
 .modo-apresentacao .scene + .scene { padding-top: 22px; border-top: 0; }
-.modo-apresentacao .scene.current { animation: palco-in .3s ease-out; z-index: 2; }
-@keyframes palco-in { from { opacity: 0; } to { opacity: 1; } }
+/* troca de cena instantânea, como num slide (um fade deixava o fundo escuro aparecer por um instante) */
+.modo-apresentacao .scene.current { z-index: 2; }
 .modo-apresentacao .scene > * { flex: none; margin: 0; }
 .modo-apresentacao .scene > h2 { font-size: 36px; line-height: 44px; height: 44px; letter-spacing: -.01em; white-space: nowrap; }
 .modo-apresentacao .scene > h2 .etapa { font-size: 22px; line-height: 34px; padding: 2px 18px; margin-top: 3px; }
