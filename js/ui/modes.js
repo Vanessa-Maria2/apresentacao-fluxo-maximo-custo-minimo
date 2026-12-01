@@ -1,5 +1,5 @@
 // Modo Apresentação (cenas em tela cheia, passador, cronômetro, notas) e Modo Estudo (rolagem, menu lateral).
-import { stepperFor } from './stepper.js?v=202612012241';
+import { stepperFor } from './stepper.js?v=202612012259';
 
 const body = document.body;
 let scenes = [];
@@ -90,21 +90,11 @@ function goToHash() {
   show(i < 0 ? 0 : i);
 }
 
-let leaveTimer = null;
 function show(i) {
   const prev = current;
   current = Math.max(0, Math.min(scenes.length - 1, i));
   const s = scenes[current];
   const old = scenes[prev];
-  // transição: cenas com data-transicao="fade" se formam sobre a anterior (mesmo layout)
-  const slow = old && old !== s && ((s.dataset.transicao === 'fade' && current === prev + 1) || (old.dataset.transicao === 'fade' && current === prev - 1));
-  clearTimeout(leaveTimer);
-  scenes.forEach((x) => x.classList.remove('leaving', 'fade-slow'));
-  if (slow && isPresentation()) {
-    old.classList.add('leaving');
-    s.classList.add('fade-slow');
-    leaveTimer = setTimeout(() => { old.classList.remove('leaving'); s.classList.remove('fade-slow'); }, 1000);
-  }
   scenes.forEach((x, j) => x.classList.toggle('current', j === current));
   // ao entrar numa cena, a interação começa do início (ou do fim, se voltamos para ela)
   if (old !== s && isPresentation()) {

@@ -1,14 +1,14 @@
 // Componentes interativos pequenos (W1–W8), usados nas seções da página.
-import { createGraphView, networkModel, residualModel, weightedModel, fmtDist } from '../viz/graph-view.js?v=202612012241';
-import { renderPseudocode } from '../viz/pseudocode-view.js?v=202612012241';
-import { pseudocodeFor, run } from '../algorithms/augment.js?v=202612012241';
-import { buildArcs, residualCap, applyPath, pathNodes, minCut } from '../core/residual.js?v=202612012241';
-import { ICONES } from '../../data/icones.js?v=202612012241';
-import { flowCost, flowValue, balance, edgeName } from '../core/network.js?v=202612012241';
-import { findNegativeCycle, cycleCost, pushCycle } from '../algorithms/verify.js?v=202612012241';
-import { dijkstraSteps, bellmanFordSteps } from '../algorithms/shortest-path.js?v=202612012241';
-import { DIAMOND, DIAMOND_FLOWS, worstCase, DIJKSTRA_TRAP, PRESETS } from '../../data/networks.js?v=202612012241';
-import { registerStepper, h, refs } from './stepper.js?v=202612012241';
+import { createGraphView, networkModel, residualModel, weightedModel, fmtDist } from '../viz/graph-view.js?v=202612012259';
+import { renderPseudocode } from '../viz/pseudocode-view.js?v=202612012259';
+import { pseudocodeFor, run } from '../algorithms/augment.js?v=202612012259';
+import { buildArcs, residualCap, applyPath, pathNodes, minCut } from '../core/residual.js?v=202612012259';
+import { ICONES } from '../../data/icones.js?v=202612012259';
+import { flowCost, flowValue, balance, edgeName } from '../core/network.js?v=202612012259';
+import { findNegativeCycle, cycleCost, pushCycle } from '../algorithms/verify.js?v=202612012259';
+import { dijkstraSteps, bellmanFordSteps } from '../algorithms/shortest-path.js?v=202612012259';
+import { DIAMOND, DIAMOND_FLOWS, worstCase, DIJKSTRA_TRAP, PRESETS } from '../../data/networks.js?v=202612012259';
+import { registerStepper, h, refs } from './stepper.js?v=202612012259';
 
 // ---------- estáticos ----------
 export function staticGraph(el) {
