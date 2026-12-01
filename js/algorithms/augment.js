@@ -1,16 +1,16 @@
-// O esqueleto de Ford-Fulkerson. A estratégia de busca é a "lacuna".
+// O método de Ford-Fulkerson. A estratégia de busca é o "critério" de escolha do caminho.
 // A execução devolve um RASTRO: lista de passos com o estado completo em cada um.
 // A interface só percorre esse rastro (avançar, voltar, comparar).
-import { zeroFlow, flowCost, flowValue, edgeName } from '../core/network.js';
-import { buildArcs, residualCap, pathNodes, pathCost, bottleneck, applyPath, minCut, arcName } from '../core/residual.js';
-import { STRATEGIES } from './search.js';
+import { zeroFlow, flowCost, flowValue, edgeName } from '../core/network.js?v=202612012037';
+import { buildArcs, residualCap, pathNodes, pathCost, bottleneck, applyPath, minCut, arcName } from '../core/residual.js?v=202612012037';
+import { STRATEGIES } from './search.js?v=202612012037';
 
 export const PSEUDO_LINES = [
-  '{NOME}(rede, s, t):',
+  '{NOME}(rede, origem, destino):',
   '    zerar o fluxo de todas as arestas',
-  '    enquanto existir caminho de s a t no grafo residual:',
+  '    enquanto existir caminho da origem ao destino no grafo residual:',
   '        caminho    ← [ {LACUNA} ]',
-  '        quantidade ← menor capacidade residual do caminho',
+  '        quantidade ← menor capacidade residual ao longo do caminho',
   '        enviar quantidade pelo caminho   // soma nas idas, subtrai nas voltas',
   '    devolver o fluxo',
 ];

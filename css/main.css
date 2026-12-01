@@ -389,3 +389,242 @@ footer.site { padding: 24px clamp(16px, 4vw, 56px) 40px; font-size: .85rem; colo
 .ideia-foot { transition: opacity .4s; }
 .modo-apresentacao .ideia { font-size: .95rem; }
 @media (max-width: 760px) { .ideia-branches { grid-template-columns: 1fr; gap: 12px; } .ideia-arrows { display: none; } .ideia-gap-tag { position: static; display: block; transform: none; margin-top: 6px; } }
+
+/* ---------- par residual (cenas “Grafo residual” e “com custos”) ---------- */
+.wpair { display: flex; flex-direction: column; gap: 12px; }
+.pair-slider { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; }
+.pair-slider input { width: min(320px, 50vw); accent-color: var(--path); }
+.pair-slider output { font-family: var(--mono); font-size: 1.15em; min-width: 3.5em; text-align: center; background: var(--surface); border-radius: 8px; padding: 2px 8px; }
+.pair-graphs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pair-bottom { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 14px; align-items: stretch; }
+.pair-bottom.two { grid-template-columns: 1fr 1fr; }
+.pcard { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 14px; align-items: center; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); transition: opacity .3s, filter .3s; }
+.pcard .pc-tag { grid-column: 1 / -1; font-size: .78em; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+.pcard .pc-big { grid-row: 2 / 4; font-size: 2.6em; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.pcard .pc-what { font-weight: 600; }
+.pcard .pc-formula { font-family: var(--mono); font-size: .85em; color: var(--ink-2); }
+.pcard.fwd { background: #f3f5f8; border-left: 6px solid var(--edge); }
+.pcard.fwd .pc-tag, .pcard.fwd .pc-big { color: var(--edge); }
+.pcard.rev { background: var(--rev-bg); border-left: 6px dashed var(--rev); }
+.pcard.rev .pc-tag, .pcard.rev .pc-big { color: var(--rev); }
+.pcard.off { opacity: .5; filter: grayscale(.6); }
+.pcard.bump .pc-big { animation: bump .35s ease-out; }
+@keyframes bump { 40% { transform: scale(1.25); } }
+.pair-note { padding: 12px 16px; border-radius: 12px; background: var(--path-bg); border-left: 5px solid var(--path); display: flex; flex-direction: column; gap: 6px; }
+.pair-note p { margin: 0; }
+.pair-note .pair-key { font-size: 1.05em; }
+.pair-note .legend { margin: 2px 0 0; }
+.modo-apresentacao .wpair .graph { max-height: 44vh; }
+.wpair .panel { display: flex; flex-direction: column; }
+.wpair .panel > div { flex: 1; display: flex; align-items: center; }
+.modo-apresentacao .pair-bottom { font-size: .8rem; }
+.modo-apresentacao .pair-slider { font-size: .75rem; }
+@media (max-width: 900px) { .pair-graphs, .pair-bottom, .pair-bottom.two { grid-template-columns: 1fr; } }
+
+/* ---------- slides 2025: sumário, aresta ampliada, método, custo ---------- */
+.sumario { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.toc { list-style: none; padding: 0; margin: 0; counter-reset: toc; display: grid; gap: 10px; }
+.toc li { counter-increment: toc; margin: 0; }
+.toc a { display: grid; grid-template-columns: 2.4em 1fr; grid-template-rows: auto auto; column-gap: 12px; padding: 10px 14px; border-radius: 12px; text-decoration: none; color: var(--ink); border: 1px solid var(--line); transition: background .2s, border-color .2s, transform .2s; }
+.toc a::before { content: counter(toc); grid-row: 1 / 3; display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 50%; background: var(--surface-2); font-weight: 800; color: var(--ink-2); align-self: center; }
+.toc a span { color: var(--muted); font-style: italic; font-size: .92em; }
+.toc a:hover { border-color: var(--path); transform: translateX(3px); }
+.toc li.main a { background: var(--path-bg); border-color: #d9c9ff; }
+.toc li.main a::before { background: var(--path); color: #fff; }
+.toc-graph { opacity: .85; }
+
+.edge-zoom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 10px 16px; align-items: center; background: var(--surface); border-radius: 12px; padding: 8px 14px; }
+.edge-zoom > [data-widget] { min-width: 0; }
+.zoom-legend { margin: 0; display: grid; gap: 4px; font-size: .9em; }
+.zoom-legend > div { display: grid; grid-template-columns: 3.2em 1fr; gap: 8px; align-items: baseline; }
+.zoom-legend dt { font-weight: 800; font-family: var(--mono); text-align: right; }
+.zoom-legend dd { margin: 0; color: var(--ink-2); }
+.zoom-legend dd code { background: #fff; font-weight: 700; margin-right: 4px; }
+.zoom-legend .rev dt, .zoom-legend .rev code { color: var(--rev); }
+.zoom-legend .cost dt { color: var(--cost); }
+.def-card { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); }
+.def-card span { color: var(--ink-2); }
+.def-card .formula-inline { font-family: var(--mono); color: var(--ink); font-weight: 600; }
+.key-msg { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--gap-bg); border-left: 5px solid var(--gap); }
+.key-msg b { color: var(--gap); }
+.maxflow-sub { margin: 6px 0 0 !important; font-size: .86em; color: var(--ink-2); }
+.cost-rules { margin: 0; display: grid; gap: 6px; }
+.cost-rules > div { display: grid; grid-template-columns: 5.2em 1fr; gap: 10px; align-items: center; padding: 6px 12px; border-radius: 10px; background: #f3f5f8; }
+.cost-rules dt { font-family: var(--mono); font-weight: 800; text-align: center; }
+.cost-rules dd { margin: 0; }
+.cost-rules .rev { background: var(--rev-bg); }
+.cost-rules .rev dt { color: var(--rev); }
+.cost-rules .zero { background: var(--surface); }
+
+.resnet, .netcost { display: flex; flex-direction: column; gap: 10px; }
+.res-table th, .res-table td { text-align: center; padding: 5px 8px; }
+.res-table tbody th { text-align: left; background: var(--surface); }
+.res-table .rev-row td, .res-table .rev-row th { color: var(--rev); }
+.res-table .cost-row td { color: var(--cost); }
+.res-table .prod-row td { font-weight: 800; }
+.res-table .hl { background: var(--gap-bg) !important; box-shadow: inset 0 0 0 1px var(--gap); }
+.total-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; background: var(--surface); font-weight: 600; }
+.total-line .calc { font-family: var(--mono); }
+.total-line .calc b { font-size: 1.35em; color: var(--gap); }
+.total-line .calc .hl { background: var(--gap-bg); color: var(--gap); border-radius: 4px; padding: 0 3px; }
+
+.metodo { max-width: 1040px; margin: 0 auto; }
+.metodo-code { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 20px; overflow-x: auto; }
+.metodo-code pre { margin: 0; font-size: .86em; line-height: 1.75; }
+.metodo-code .cm { color: var(--muted); }
+.crit-box { display: inline-block; padding: 1px 12px; border: 2px solid var(--path); background: var(--path-bg); color: var(--path); border-radius: 7px; font-weight: 700; font-style: italic; animation: crit-glow 2.4s ease-in-out infinite; }
+@keyframes crit-glow { 50% { box-shadow: 0 0 0 5px rgba(109, 40, 217, .13); } }
+.crit-tag { color: var(--path); font-weight: 800; font-family: var(--font); }
+.metodo-arrows { display: block; width: 100%; height: auto; max-height: 70px; overflow: visible; }
+.metodo-arrows .ar { fill: none; stroke: var(--path); stroke-width: 2.5; transition: opacity .4s; }
+.crit-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.crit { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: opacity .4s, transform .4s, box-shadow .2s; }
+.crit strong { font-size: 1.3em; }
+.crit span { color: var(--ink-2); }
+.crit em { font-style: normal; font-weight: 700; color: var(--gap); }
+.crit.c2 { background: var(--gap-bg); border-color: #a5dce8; }
+.crit.c3 { background: var(--path-bg); border-color: #d9c9ff; }
+.crit.c3 em { color: var(--path); }
+a.crit:hover { box-shadow: 0 6px 18px rgba(0,0,0,.08); transform: translateY(-2px); }
+.metodo-foot { margin-top: 14px; text-align: center; font-weight: 700; color: var(--path); transition: opacity .4s; }
+.modo-apresentacao .metodo[data-shown="0"] .ar1, .modo-apresentacao .metodo[data-shown="0"] .c1,
+.modo-apresentacao .metodo:is([data-shown="0"], [data-shown="1"]) .ar2, .modo-apresentacao .metodo:is([data-shown="0"], [data-shown="1"]) .c2,
+.modo-apresentacao .metodo:not([data-shown="3"]) .ar3, .modo-apresentacao .metodo:not([data-shown="3"]) .c3,
+.modo-apresentacao .metodo:not([data-shown="3"]) .metodo-foot { opacity: 0; }
+.modo-apresentacao .metodo .crit { transform: none; }
+.modo-apresentacao .metodo { font-size: .9rem; }
+
+.synth-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: center; }
+.mini-pseudo { margin: 0; }
+.ek-facts .big-stats strong { font-size: 1.4rem; }
+.modo-apresentacao .split-text .edge-zoom, .modo-apresentacao .split-text .def-card, .modo-apresentacao .split-text .key-msg, .modo-apresentacao .split-text .cost-rules { font-size: .9em; }
+.modo-apresentacao .resnet .graph, .modo-apresentacao .netcost .graph { max-height: 44vh; }
+.modo-apresentacao .res-table { font-size: .62rem; }
+.modo-apresentacao .resnet .info { font-size: .72rem; }
+@media (max-width: 900px) { .sumario, .synth-top, .crit-cards, .edge-zoom { grid-template-columns: 1fr; } .metodo-arrows { display: none; } }
+.res-table td { font-size: 1.05em; font-variant-numeric: tabular-nums; }
+.res-table td:last-child, .res-table th:last-child { text-align: center !important; }
+.modo-apresentacao .res-table { font-size: .68rem; }
+.modo-apresentacao .res-table th { font-size: .6rem; }
+.cost-rules > div { grid-template-columns: 6.6em 1fr; }
+.cost-rules dt { white-space: nowrap; }
+/* “Grafo residual”: definições primeiro, grafo do exemplo do outro lado */
+.split-rede.text-first, .modo-apresentacao .split-rede.text-first { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+@media (max-width: 760px) { .split-rede.text-first, .modo-apresentacao .split-rede.text-first { grid-template-columns: 1fr; } }
+
+/* ---------- Legibilidade no projetor (Modo Apresentação) ----------
+   Base do modo = 24px. Nada de texto de leitura abaixo de ~18px. */
+.modo-apresentacao .hint { font-size: .75rem; }
+.modo-apresentacao .btn, .modo-apresentacao select, .modo-apresentacao input { font-size: .72rem; }
+.modo-apresentacao .w-toolbar, .modo-apresentacao .sim-toolbar, .modo-apresentacao .sim-controls, .modo-apresentacao .pair-slider { font-size: .72rem; }
+.modo-apresentacao .info, .modo-apresentacao .verdict, .modo-apresentacao .resnet .info { font-size: .85rem; }
+.modo-apresentacao table, .modo-apresentacao .res-table, .modo-apresentacao .sim-summary { font-size: .8rem; }
+.modo-apresentacao th, .modo-apresentacao .res-table th { font-size: .66rem; }
+.modo-apresentacao .counter, .modo-apresentacao .log, .modo-apresentacao .cards { font-size: .85rem; }
+.modo-apresentacao .sim-text { font-size: .85rem; }
+.modo-apresentacao .sim-stats dt, .modo-apresentacao .cmp-stats dt { font-size: .62rem; }
+.modo-apresentacao .sim-stats dd, .modo-apresentacao .cmp-stats dd { font-size: .95rem; }
+.modo-apresentacao .pseudo { font-size: .76rem; }
+.modo-apresentacao .w2-card { font-size: .92rem; }
+.modo-apresentacao figure.panel figcaption { font-size: .78rem; }
+.modo-apresentacao .split-text { font-size: .95rem; }
+.modo-apresentacao .split-text .edge-zoom, .modo-apresentacao .split-text .def-card,
+.modo-apresentacao .split-text .key-msg, .modo-apresentacao .split-text .cost-rules { font-size: 1em; }
+.modo-apresentacao .zoom-legend { font-size: .92em; }
+.modo-apresentacao .pair-bottom { font-size: .9rem; }
+.modo-apresentacao .metodo { font-size: 1rem; }
+.modo-apresentacao .metodo-code pre { font-size: .8em; }
+.modo-apresentacao .crit span, .modo-apresentacao .crit em { font-size: .9em; }
+.modo-apresentacao .lead { font-size: 1.05rem; }
+.modo-apresentacao .total-line { font-size: .95rem; }
+/* aresta ampliada: o desenho é pequeno, então os rótulos crescem */
+.edge-zoom { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.edge-zoom .graph .edge-label, .edge-zoom .graph .edge-label-bg { font-size: 24px; }
+.edge-zoom .graph .node-label { font-size: 22px; }
+/* rótulos dos grafos maiores e mais firmes na projeção */
+.modo-apresentacao .graph .edge-label, .modo-apresentacao .graph .edge-label-bg { font-size: 23px; }
+.modo-apresentacao .graph .node-label { font-size: 24px; }
+.modo-apresentacao .graph .badge text { font-size: 19px; }
+.modo-apresentacao .graph .edge-label { stroke-width: 7px; }
+/* o rem segue o modo: no projetor tudo cresce junto */
+html.pres { font-size: 22px; }
+.modo-apresentacao .sim-board { grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr); }
+.modo-apresentacao .sim-side .pseudo { font-size: .6rem; }
+.modo-apresentacao .sim-graphs .graph { max-height: 46vh; }
+/* simulador no projetor: grafos grandes lado a lado; estado e explicação embaixo */
+.modo-apresentacao .sim-board { grid-template-columns: 1fr; align-items: start; }
+.modo-apresentacao .sim-graphs { grid-template-columns: 1fr 1fr; align-items: start; }
+.modo-apresentacao .sim-graphs .graph { max-height: 44vh; }
+.modo-apresentacao .sim-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; align-items: stretch; }
+.modo-apresentacao .sim-side > [data-ref="pseudo"] { display: none; }
+.modo-apresentacao .sim-stats { grid-template-columns: repeat(3, 1fr); }
+.modo-apresentacao .sim-text { display: flex; align-items: center; }
+@media (max-height: 820px) { .modo-apresentacao .sim-graphs .graph { max-height: 36vh; } .modo-apresentacao .resnet .graph, .modo-apresentacao .netcost .graph { max-height: 38vh; } }
+
+/* ---------- Edmonds-Karp: pseudocódigo grande e central, grafo + texto embaixo ---------- */
+.ek { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.ek-code pre { font-size: 1em; }
+.ek-box { border-color: var(--path); }
+.ek-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+.ek-graph .graph { max-height: 40vh; }
+.ek-facts { display: flex; flex-direction: column; gap: 12px; }
+.ek-facts p { margin: 0; }
+.ek-head { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+.ek-iter { font-size: 2.1em; color: var(--gap); line-height: 1; }
+.ek-cx { font-size: 1.1em; }
+.ek-cx b { font-size: 1.2em; }
+.ek-callout { padding: 12px 16px; border-radius: 12px; background: var(--path-bg); color: var(--max-1); }
+.ek-callout b { color: var(--path); }
+.modo-apresentacao .ek { font-size: 1rem; }
+.modo-apresentacao .ek-code pre { font-size: .9em; }
+@media (max-width: 900px) { .ek-bottom { grid-template-columns: 1fr; } }
+/* grafo do Edmonds-Karp como no slide */
+.ek-graph .graph .node.is-source circle { fill: #d6f1f6; stroke: var(--ink); }
+.ek-graph .graph .node-label { font-style: italic; font-family: Georgia, "Times New Roman", serif; font-size: 24px; }
+.ek-graph .graph .edge-label-bg { fill-opacity: 0; }
+.ek-graph .graph .edge-label { stroke-width: 0; }
+.ek-graph .graph .edge-label .lbl-cap { font-family: var(--mono); }
+.ek-graph .graph .edge.is-path .edge-line { stroke-width: 5; }
+
+/* ---------- “Um novo critério: pedágio”: A e B lado a lado, texto embaixo ---------- */
+.pedagio { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.ped-sol { display: flex; flex-direction: column; }
+.ped-stats { display: grid; grid-template-columns: auto 1fr auto 1fr; align-items: center; gap: 0; margin-top: 6px; border-radius: 10px; overflow: hidden; background: var(--surface); }
+.ped-stats span, .ped-stats b { padding: 8px 14px; }
+.ped-stats span { color: var(--ink-2); }
+.ped-stats b { background: #fff; text-align: center; font-size: 1.15em; font-variant-numeric: tabular-nums; }
+.ped-sol.b .ped-stats .cost { color: var(--gap); }
+.pedagio .graph .edge.is-diff .edge-line { stroke: var(--path); stroke-width: 6; }
+.pedagio .graph .edge-label.is-diff .lbl-cap { fill: var(--path); }
+.pedagio-text { margin-top: 14px; }
+.pedagio-text p { margin: 0 0 6px; }
+.pedagio-text .hl-b { color: var(--gap); }
+.path-order { text-align: center; font-size: 1.15em; margin-top: 8px !important; }
+.path-order b { color: var(--path); }
+.path-order i { color: var(--muted); margin: 0 12px; }
+.modo-apresentacao .pedagio .graph { max-height: 38vh; }
+.modo-apresentacao .pedagio-text { font-size: .95rem; }
+@media (max-width: 760px) { .pedagio { grid-template-columns: 1fr; } }
+.ped-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); background: #fff; }
+.ped-stats span { background: var(--surface); text-align: center; }
+.ped-stats b { border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+
+/* Modo Estudo: sempre a definição primeiro, depois o exemplo */
+.modo-estudo .scene.def-first { display: flex; flex-direction: column; }
+.modo-estudo .scene.def-first > .kicker { order: -3; }
+.modo-estudo .scene.def-first > h2 { order: -3; }
+.modo-estudo .scene.def-first > .study-def { order: -2; margin-bottom: 12px; }
+.modo-estudo .ek-facts { order: -1; }
+.modo-estudo .pedagio-text { margin-top: 0; }
+.study-intro { background: var(--surface); border-left: 4px solid var(--ink-2); padding: 10px 14px; border-radius: 0 10px 10px 0; }
+
+/* “O critério o caminho mais barato”: como no slide */
+.cc-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cc-card { margin: 0; padding: 16px 20px; border-radius: 12px; background: var(--surface); display: block; }
+.cc-card b { color: var(--ink); }
+.cc-desc { color: var(--rev) !important; }
+.cc-banner { margin: 0; padding: 14px 20px; border-radius: 12px; background: var(--path-bg); color: var(--path); font-weight: 800; text-align: center; font-size: 1.1em; }
+@media (max-width: 760px) { .cc-cards { grid-template-columns: 1fr; } }
+/* aresta ampliada sozinha (sem legenda ao lado): centralizada no container */
+.edge-zoom.single { grid-template-columns: 1fr; justify-items: center; }
+.edge-zoom.single > [data-widget] { width: min(100%, 420px); }

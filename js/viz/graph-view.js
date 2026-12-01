@@ -2,8 +2,8 @@
 // Um "modelo" descreve o que desenhar:
 //   { nodes: [{ id, x, y, cls?, badge? }], edges: [{ key, from, to, label: [{text, cls}], cls: [], title? }] }
 // networkModel() e residualModel() traduzem o estado do algoritmo nesse modelo.
-import { buildArcs, residualCap } from '../core/residual.js';
-import { edgeName } from '../core/network.js';
+import { buildArcs, residualCap } from '../core/residual.js?v=202612012037';
+import { edgeName } from '../core/network.js?v=202612012037';
 
 const NS = 'http://www.w3.org/2000/svg';
 const R = 22;
@@ -53,6 +53,8 @@ export function createGraphView(container, opts = {}) {
     const pairCount = {};
     for (const e of m.edges) pairCount[`${e.from}|${e.to}`] = (pairCount[`${e.from}|${e.to}`] || 0) + 1;
     const seenPair = {};
+    const cxAll = m.nodes.reduce((a, n) => a + n.x, 0) / (m.nodes.length || 1);
+    const cyAll = m.nodes.reduce((a, n) => a + n.y, 0) / (m.nodes.length || 1);
 
     for (const e of m.edges) {
       const p1 = pos[e.from], p2 = pos[e.to];
@@ -79,6 +81,7 @@ export function createGraphView(container, opts = {}) {
       if (e.title) el('title', {}, g).textContent = e.title;
       el('path', { d, class: 'edge-hit' }, g);
       el('path', { d, class: 'edge-line', 'marker-end': `url(#${id}-${marker === 'selected' ? 'sel' : marker})` }, g);
+      if (cls.includes('is-flowing')) el('path', { d, class: 'edge-flow' }, g);
       if (onEdgeClick) {
         g.setAttribute('tabindex', '0');
         g.setAttribute('role', 'button');
@@ -89,8 +92,16 @@ export function createGraphView(container, opts = {}) {
       if (e.label && e.label.length) {
         // rótulo no meio da curva, empurrado um pouco para fora (separa pares ida/volta)
         const at = e.labelAt ?? 0.5;
-        const lx = bend ? 0.25 * sx + 0.5 * cx + 0.25 * ex + nx * bend * 0.35 : sx + (ex - sx) * at;
-        const ly = bend ? 0.25 * sy + 0.5 * cy + 0.25 * ey + ny * bend * 0.35 : sy + (ey - sy) * at;
+        let lx = bend ? 0.25 * sx + 0.5 * cx + 0.25 * ex + nx * bend * 0.35 : sx + (ex - sx) * at;
+        let ly = bend ? 0.25 * sy + 0.5 * cy + 0.25 * ey + ny * bend * 0.35 : sy + (ey - sy) * at;
+        if (m.labelsOutside && !bend) {
+          // rótulo fora da aresta, do lado oposto ao centro do desenho
+          const dot = (lx - cxAll) * nx + (ly - cyAll) * ny;
+          const sign = Math.abs(dot) < 1 ? -1 : Math.sign(dot);
+          const off = m.labelOffset ?? 26;
+          lx += nx * off * sign;
+          ly += ny * off * sign;
+        }
         const chars = e.label.reduce((acc, part) => acc + part.text.length, 0) + e.label.length - 1;
         const lg = el('g', { class: `edge-label-wrap ${cls.join(' ')}`, transform: `translate(${lx} ${ly})` }, gLabels);
         // fundo branco medido em "em": funciona mesmo com a cena oculta e muda junto com o tamanho da fonte
@@ -189,7 +200,7 @@ export function networkModel(net, flow, opts = {}) {
  * Ida em cinza, volta em laranja tracejado.
  */
 export function residualModel(net, flow, opts = {}) {
-  const { showCost = true, pathArcs = [], bottleneckArcs = [], cycleArcs = [], hideReverse = false, badges = {}, cutSet = null } = opts;
+  const { showCost = true, pathArcs = [], bottleneckArcs = [], cycleArcs = [], hideReverse = false, badges = {}, cutSet = null, flowing = false } = opts;
   const G = opts.G || buildArcs(net);
   const edges = [];
   for (const arc of G.arcs) {
@@ -198,6 +209,7 @@ export function residualModel(net, flow, opts = {}) {
     if (hideReverse && arc.reverse) continue;
     const cls = [];
     if (arc.reverse) cls.push('is-rev');
+    if (flowing) cls.push('is-flowing');
     if (pathArcs.includes(arc.id)) cls.push('is-path');
     if (bottleneckArcs.includes(arc.id)) cls.push('is-bottleneck');
     if (cycleArcs.includes(arc.id)) cls.push('is-cycle');

@@ -1,6 +1,6 @@
 // Linha do tempo, glossário com tooltips e exercícios.
-import { TIMELINE, GLOSSARY, QUIZ } from '../../data/content.js';
-import { registerStepper } from './stepper.js';
+import { TIMELINE, GLOSSARY, QUIZ } from '../../data/content.js?v=202612012037';
+import { registerStepper } from './stepper.js?v=202612012037';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

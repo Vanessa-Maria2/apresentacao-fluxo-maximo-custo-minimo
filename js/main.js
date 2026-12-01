@@ -1,9 +1,9 @@
 // Inicialização da página.
-import { initModes } from './ui/modes.js';
-import { createSimulator, decodeNetwork } from './ui/simulator.js';
-import { WIDGETS, staticGraph, staticPseudo } from './ui/widgets.js';
-import { initTimeline, initGlossary, initTooltips, initQuiz } from './ui/study.js';
-import { DIAMOND, PRESETS } from '../data/networks.js';
+import { initModes } from './ui/modes.js?v=202612012037';
+import { createSimulator, decodeNetwork } from './ui/simulator.js?v=202612012037';
+import { WIDGETS, staticGraph, staticPseudo } from './ui/widgets.js?v=202612012037';
+import { initTimeline, initGlossary, initTooltips, initQuiz } from './ui/study.js?v=202612012037';
+import { DIAMOND, PRESETS } from '../data/networks.js?v=202612012037';
 
 function safe(fn, el) {
   try { fn(el); } catch (err) {

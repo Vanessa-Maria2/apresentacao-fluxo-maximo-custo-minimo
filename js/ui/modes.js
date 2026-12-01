@@ -1,5 +1,5 @@
 // Modo Apresentação (cenas em tela cheia, passador, cronômetro, notas) e Modo Estudo (rolagem, menu lateral).
-import { stepperFor } from './stepper.js';
+import { stepperFor } from './stepper.js?v=202612012037';
 
 const body = document.body;
 let scenes = [];
@@ -37,6 +37,7 @@ export function setMode(mode, { initial = false } = {}) {
   }
   body.classList.toggle('modo-apresentacao', pres);
   body.classList.toggle('modo-estudo', !pres);
+  document.documentElement.classList.toggle('pres', pres); // o rem acompanha o modo
   document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
   const url = new URL(location.href);
   url.searchParams.set('modo', mode);

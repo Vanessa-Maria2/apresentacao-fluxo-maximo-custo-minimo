@@ -1,5 +1,5 @@
 // Caminhos mínimos no grafo residual e em grafos simples (para a comparação Dijkstra × Bellman-Ford).
-import { residualCap } from '../core/residual.js';
+import { residualCap } from '../core/residual.js?v=202612012037';
 
 /**
  * Bellman-Ford no residual (só arcos com capacidade > 0).

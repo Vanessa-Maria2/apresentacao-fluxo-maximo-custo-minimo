@@ -26,6 +26,9 @@ Os testes conferem os números dos slides (iterações 3, 5, 6, 8 → custo 25),
 
 ## Publicar no GitHub Pages
 
+**Antes de cada commit que muda CSS ou JS, rode `npm run bump`.** O GitHub Pages manda o navegador guardar os arquivos por 10 minutos; o script acrescenta `?v=<data>` em todos os CSS e módulos JS, e o navegador baixa a versão nova na hora. Se ainda vir a versão antiga, recarregue com Ctrl+F5.
+
+
 1. Crie um repositório e envie esta pasta.
 2. Em *Settings → Pages*, escolha *Deploy from a branch*, branch `main`, pasta `/ (root)`.
 3. O workflow em `.github/workflows/test.yml` roda os testes a cada push.

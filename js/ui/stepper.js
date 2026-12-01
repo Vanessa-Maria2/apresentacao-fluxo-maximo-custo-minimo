@@ -4,6 +4,8 @@ const registry = new WeakMap();
 
 /** stepper: { next(): boolean, prev(): boolean } — devolvem false quando não há mais passos. */
 export function registerStepper(el, stepper) {
+  // componentes dentro de blocos do Modo Estudo não tomam o passador do slide
+  if (el.closest('details')) return;
   const scene = el.closest('.scene') || el;
   registry.set(scene, stepper);
 }

@@ -1,13 +1,13 @@
 // Componentes interativos pequenos (W1–W8), usados nas seções da página.
-import { createGraphView, networkModel, residualModel, weightedModel, fmtDist } from '../viz/graph-view.js';
-import { renderPseudocode } from '../viz/pseudocode-view.js';
-import { pseudocodeFor, run } from '../algorithms/augment.js';
-import { buildArcs, residualCap, applyPath, pathNodes } from '../core/residual.js';
-import { flowCost, flowValue, balance, edgeName } from '../core/network.js';
-import { findNegativeCycle, cycleCost, pushCycle } from '../algorithms/verify.js';
-import { dijkstraSteps, bellmanFordSteps } from '../algorithms/shortest-path.js';
-import { DIAMOND, DIAMOND_FLOWS, worstCase, DIJKSTRA_TRAP, PRESETS } from '../../data/networks.js';
-import { registerStepper, h, refs } from './stepper.js';
+import { createGraphView, networkModel, residualModel, weightedModel, fmtDist } from '../viz/graph-view.js?v=202612012037';
+import { renderPseudocode } from '../viz/pseudocode-view.js?v=202612012037';
+import { pseudocodeFor, run } from '../algorithms/augment.js?v=202612012037';
+import { buildArcs, residualCap, applyPath, pathNodes } from '../core/residual.js?v=202612012037';
+import { flowCost, flowValue, balance, edgeName } from '../core/network.js?v=202612012037';
+import { findNegativeCycle, cycleCost, pushCycle } from '../algorithms/verify.js?v=202612012037';
+import { dijkstraSteps, bellmanFordSteps } from '../algorithms/shortest-path.js?v=202612012037';
+import { DIAMOND, DIAMOND_FLOWS, worstCase, DIJKSTRA_TRAP, PRESETS } from '../../data/networks.js?v=202612012037';
+import { registerStepper, h, refs } from './stepper.js?v=202612012037';
 
 // ---------- estáticos ----------
 export function staticGraph(el) {
@@ -145,33 +145,58 @@ export function wResidualPair(el) {
   const cost = el.dataset.cost !== undefined ? Number(el.dataset.cost) : null;
   let f = Number(el.dataset.flow || 2);
   const withCost = cost !== null;
-  const net = { source: 'u', sink: 'v', nodes: [{ id: 'u', x: 110, y: 75 }, { id: 'v', x: 490, y: 75 }], edges: [{ id: 'e1', from: 'u', to: 'v', cap, cost: cost ?? 0 }] };
+  const note = el.querySelector('.pair-note');
+  // desenho estreito (380 × 136): o grafo fica grande mesmo em meia tela
+  const net = { source: 'u', sink: 'v', nodes: [{ id: 'u', x: 46, y: 68 }, { id: 'v', x: 334, y: 68 }], edges: [{ id: 'e1', from: 'u', to: 'v', cap, cost: cost ?? 0 }] };
   const root = h(`<div class="w wpair">
-    <label class="slider">Fluxo em u→v: <input type="range" min="0" max="${cap}" step="1" value="${f}" data-ref="range"> <output data-ref="out"></output></label>
-    <div class="w-grid">
+    <div class="pair-slider">
+      <label for="pr-${cap}-${f}">Fluxo em u→v</label>
+      <button type="button" class="btn icon" data-ref="minus" aria-label="Diminuir fluxo">−</button>
+      <input id="pr-${cap}-${f}" type="range" min="0" max="${cap}" step="1" value="${f}" data-ref="range">
+      <button type="button" class="btn icon" data-ref="plus" aria-label="Aumentar fluxo">+</button>
+      <output data-ref="out"></output>
+    </div>
+    <div class="pair-graphs">
       <figure class="panel"><figcaption>Na rede <small>fluxo/capacidade${withCost ? ' [custo]' : ''}</small></figcaption><div data-ref="g1"></div></figure>
       <figure class="panel"><figcaption>No grafo residual <small>capacidade${withCost ? ' [custo]' : ''}</small></figcaption><div data-ref="g2"></div></figure>
     </div>
-    <div class="cards"><div class="card fwd" data-ref="c1"></div><div class="card rev" data-ref="c2"></div></div>
+    <div class="pair-bottom" data-ref="bottom">
+      <div class="pcard fwd" data-ref="c1"></div>
+      <div class="pcard rev" data-ref="c2"></div>
+    </div>
   </div>`);
   el.appendChild(root);
   const r = refs(root);
-  const v1 = createGraphView(r.g1, { height: 150, label: 'Aresta na rede' });
-  const v2 = createGraphView(r.g2, { height: 150, label: 'Par residual da aresta' });
-  const draw = () => {
+  if (note) r.bottom.appendChild(note); else r.bottom.classList.add('two');
+  const v1 = createGraphView(r.g1, { width: 380, height: 136, label: 'Aresta na rede' });
+  const v2 = createGraphView(r.g2, { width: 380, height: 136, label: 'Par residual da aresta' });
+  const bump = (node) => { node.classList.remove('bump'); void node.offsetWidth; node.classList.add('bump'); };
+  const draw = (changed) => {
     r.range.value = f;
-    r.out.textContent = `${f}`;
-    v1.render(networkModel(net, [f], { showCost: withCost }));
-    v2.render(residualModel(net, [f], { showCost: withCost }));
-    r.c1.innerHTML = `<b>Ida u→v</b><br>capacidade c − f = ${cap} − ${f} = <b>${cap - f}</b>${withCost ? `<br>custo <b>+${cost}</b>` : ''}<br><small>${withCost ? 'Mandar mais uma unidade custa p.' : 'Quanto ainda cabe.'}</small>`;
-    r.c2.innerHTML = `<b>Volta v→u</b><br>capacidade f = <b>${f}</b>${withCost ? `<br>custo <b>−${cost}</b>` : ''}<br><small>${withCost ? 'Desfazer uma unidade devolve o que foi pago.' : 'Quanto dá para desfazer.'}</small>${f === 0 ? '<br><small>(com fluxo 0, a volta não existe)</small>' : ''}`;
+    r.out.textContent = `${f} / ${cap}`;
+    v1.render(networkModel(net, [f], { showCost: withCost, edgeCls: f > 0 ? { 0: ['is-flowing'] } : {} }));
+    v2.render(residualModel(net, [f], { showCost: withCost, flowing: true }));
+    r.c1.innerHTML = `<span class="pc-tag">Ida u→v</span>
+      <span class="pc-big">${cap - f}</span>
+      <span class="pc-what">${cap - f === 0 ? 'não cabe mais nada (saturada)' : 'ainda cabe'}</span>
+      <span class="pc-formula">c − f = ${cap} − ${f}${withCost ? ` · custo <b>+${cost}</b>` : ''}</span>`;
+    r.c2.innerHTML = `<span class="pc-tag">Volta v→u</span>
+      <span class="pc-big">${f}</span>
+      <span class="pc-what">${f === 0 ? 'nada para desfazer (a volta some)' : 'dá para desfazer'}</span>
+      <span class="pc-formula">= f${withCost ? ` · custo <b>−${cost}</b>` : ''}</span>`;
+    r.c1.classList.toggle('off', cap - f === 0);
+    r.c2.classList.toggle('off', f === 0);
+    r.minus.disabled = f <= 0;
+    r.plus.disabled = f >= cap;
+    if (changed) { bump(r.c1); bump(r.c2); }
   };
-  r.range.addEventListener('input', () => { f = Number(r.range.value); draw(); });
-  registerStepper(el, {
-    next: () => { if (f >= cap) return false; f++; draw(); return true; },
-    prev: () => { if (f <= 0) return false; f--; draw(); return true; },
-  });
-  draw();
+  const set = (x) => { const y = Math.max(0, Math.min(cap, x)); if (y === f) return false; f = y; draw(true); return true; };
+  r.range.addEventListener('input', () => set(Number(r.range.value)));
+  r.minus.addEventListener('click', () => set(f - 1));
+  r.plus.addEventListener('click', () => set(f + 1));
+  // dentro de um bloco do Modo Estudo, não toma o passador da cena
+  if (!el.closest('details')) registerStepper(el, { next: () => set(f + 1), prev: () => set(f - 1) });
+  draw(false);
 }
 
 // ---------- W4: Ford-Fulkerson manual ----------
@@ -490,7 +515,200 @@ export function wIdeia(el) {
   set(0);
 }
 
+
+// ---------- aresta ampliada u→v (rede ou par residual), estática ----------
+export function wEdge(el) {
+  const cap = Number(el.dataset.cap || 3);
+  const f = Number(el.dataset.flow || 2);
+  const cost = el.dataset.cost !== undefined ? Number(el.dataset.cost) : null;
+  const res = el.dataset.mode === 'res';
+  const net = { source: 'u', sink: 'v', nodes: [{ id: 'u', x: 46, y: res ? 60 : 44 }, { id: 'v', x: 334, y: res ? 60 : 44 }], edges: [{ id: 'e1', from: 'u', to: 'v', cap, cost: cost ?? 0 }] };
+  const v = createGraphView(el, { width: 380, height: res ? 120 : 88, label: res ? 'Par residual de uma aresta' : 'Uma aresta da rede' });
+  if (res) v.render(residualModel(net, [f], { showCost: cost !== null }));
+  else v.render(networkModel(net, [f], { showCost: cost !== null }));
+}
+
+// ---------- rede do losango → grafo residual (slides “Grafo residual” e “com custos”) ----------
+export function wResNet(el) {
+  const withCost = el.dataset.cost === 'yes';
+  const f = DIAMOND_FLOWS.valor3;
+  const G = buildArcs(DIAMOND);
+  const root = h(`<div class="w resnet">
+    <figure class="panel"><figcaption>Grafo residual <small>capacidade${withCost ? ' [custo]' : ''} · clique numa aresta</small></figcaption><div data-ref="g"></div></figure>
+    <div class="table-wrap"><table class="mini res-table"><thead><tr><th>Aresta</th>${DIAMOND.edges.map((e, i) => `<th data-col="${i}">${edgeName(e)}</th>`).join('')}</tr></thead>
+      <tbody>
+        ${withCost ? '' : `<tr><th>Rede</th>${DIAMOND.edges.map((e, i) => `<td data-col="${i}">${f[i]}/${e.cap}</td>`).join('')}</tr>`}
+        <tr><th>Ida</th>${DIAMOND.edges.map((e, i) => `<td data-col="${i}">${e.cap - f[i]}${withCost ? ` [${e.cost}]` : ''}</td>`).join('')}</tr>
+        <tr class="rev-row"><th>Volta</th>${DIAMOND.edges.map((e, i) => `<td data-col="${i}">${f[i]}${withCost ? ` [−${e.cost}]` : ''}</td>`).join('')}</tr>
+      </tbody></table></div>
+    <p class="info" data-ref="msg" aria-live="polite"></p>
+  </div>`);
+  el.appendChild(root);
+  const r = refs(root);
+  let sel = null;    // índice da aresta da rede selecionada
+  let mode = null;   // 'path' | 'neg' | null
+  const view = createGraphView(r.g, {
+    label: 'Grafo residual da rede de exemplo',
+    onEdgeClick: (key) => { const e = G.arcs[Number(key.slice(1))].edge; sel = sel === e ? null : e; mode = null; draw(); },
+  });
+  view.svg.addEventListener('click', (ev) => { if (!ev.target.closest('.edge') && (sel !== null || mode)) { sel = null; mode = null; draw(); } });
+  const PATH = [0, 6]; // s→a (ida), a→t (ida): um caminho aumentante
+  const draw = () => {
+    let pathArcs = [], cycleArcs = [];
+    if (sel !== null) pathArcs = [2 * sel, 2 * sel + 1];
+    if (mode === 'path') pathArcs = PATH;
+    if (mode === 'neg') cycleArcs = G.arcs.filter((a) => a.reverse).map((a) => a.id);
+    view.render(residualModel(DIAMOND, f, { G, showCost: withCost, pathArcs, cycleArcs }));
+    root.querySelectorAll('[data-col]').forEach((c) => c.classList.toggle('hl', sel !== null && Number(c.dataset.col) === sel));
+    if (sel !== null) {
+      const e = DIAMOND.edges[sel];
+      r.msg.innerHTML = `<b>${edgeName(e)}</b> leva ${f[sel]} de ${e.cap}: a <b>ida</b> ${e.from}→${e.to} vale ${e.cap - f[sel]}${withCost ? ` com custo +${e.cost}` : ' (quanto ainda cabe)'}; a <b class="key-rev">volta</b> ${e.to}→${e.from} vale ${f[sel]}${withCost ? ` com custo −${e.cost}` : ' (quanto dá para desfazer)'}.`;
+    } else if (mode === 'path') {
+      r.msg.innerHTML = '<b>Caminho aumentante:</b> s → a → t, todo com capacidade residual positiva. Dá para enviar mais 1 por ele (o gargalo é s→a).';
+    } else if (mode === 'neg') {
+      r.msg.innerHTML = 'Em verde, todas as <b>voltas</b>: <b>toda volta tem custo negativo</b>, mesmo que a rede original não tenha nenhum custo negativo.';
+    } else {
+      r.msg.innerHTML = withCost
+        ? 'Residual com custos do fluxo de valor 3: cada ida custa <b>+p</b>; cada volta, <b>−p</b>.'
+        : 'Residual do fluxo de valor 3, com os vértices nos mesmos lugares da rede. Clique numa aresta para ver o seu par.';
+    }
+  };
+  const seq = withCost ? [{ sel: 3 }, { mode: 'neg' }] : [{ sel: 0 }, { mode: 'path' }];
+  let i = -1;
+  const apply = () => { const x = i >= 0 ? seq[i] : {}; sel = x.sel ?? null; mode = x.mode ?? null; draw(); };
+  registerStepper(el, {
+    next: () => { if (i >= seq.length - 1) return false; i++; apply(); return true; },
+    prev: () => { if (i < 0) return false; i--; apply(); return true; },
+  });
+  draw();
+}
+
+// ---------- “O problema”: rede com fluxo 3, custos e a conta do custo total ----------
+export function wNetCost(el) {
+  const f = DIAMOND_FLOWS.valor3;
+  const root = h(`<div class="w netcost">
+    <figure class="panel"><figcaption>Rede <small>fluxo/capacidade [custo] · clique numa aresta</small></figcaption><div data-ref="g"></div></figure>
+    <div class="table-wrap"><table class="mini res-table"><thead><tr><th>Aresta</th>${DIAMOND.edges.map((e, i) => `<th data-col="${i}">${edgeName(e)}</th>`).join('')}</tr></thead>
+      <tbody>
+        <tr><th>Fluxo</th>${DIAMOND.edges.map((e, i) => `<td data-col="${i}">${f[i]}</td>`).join('')}</tr>
+        <tr class="cost-row"><th>Custo</th>${DIAMOND.edges.map((e, i) => `<td data-col="${i}">${e.cost}</td>`).join('')}</tr>
+        <tr class="prod-row"><th>f × p</th>${DIAMOND.edges.map((e, i) => `<td data-col="${i}">${f[i] * e.cost}</td>`).join('')}</tr>
+      </tbody></table></div>
+    <div class="total-line"><span>Custo total do fluxo</span><span class="calc" data-ref="calc"></span></div>
+  </div>`);
+  el.appendChild(root);
+  const r = refs(root);
+  let sel = null;
+  const view = createGraphView(r.g, {
+    label: 'Rede de exemplo com fluxo de valor 3 e custos',
+    onEdgeClick: (key) => { const i = Number(key.slice(1)); sel = sel === i ? null : i; draw(); },
+  });
+  const draw = () => {
+    view.render(networkModel(DIAMOND, f, { edgeCls: sel !== null ? { [sel]: ['is-selected'] } : {} }));
+    root.querySelectorAll('[data-col]').forEach((c) => c.classList.toggle('hl', sel !== null && Number(c.dataset.col) === sel));
+    const parts = DIAMOND.edges.map((e, i) => f[i] * e.cost);
+    r.calc.innerHTML = parts.map((x, i) => `<span class="${i === sel ? 'hl' : ''}">${x}</span>`).join(' + ') + ` = <b>${flowCost(DIAMOND, f)}</b>`;
+  };
+  registerStepper(el, {
+    next: () => { if (sel === 3) return false; sel = 3; draw(); return true; },
+    prev: () => { if (sel === null) return false; sel = null; draw(); return true; },
+  });
+  draw();
+}
+
+// ---------- “O método de Ford-Fulkerson”: os três critérios aparecem um por vez ----------
+export function wMetodo(el) {
+  let shown = 0;
+  const set = (n) => { shown = n; el.dataset.shown = String(n); };
+  registerStepper(el, {
+    next: () => { if (shown >= 3) return false; set(shown + 1); return true; },
+    prev: () => { if (shown <= 0) return false; set(shown - 1); return true; },
+  });
+  set(0);
+}
+
+// ---------- Edmonds-Karp na rede 1000/1: os dois caminhos de 2 arestas ----------
+export function wEkGraph(el) {
+  const base = worstCase(1000);
+  // mesma disposição do slide: x e y alinhados no meio, s e t nas pontas
+  const net = { ...base, nodes: [{ id: 's', x: 80, y: 150 }, { id: 'x', x: 300, y: 60 }, { id: 'y', x: 300, y: 240 }, { id: 't', x: 520, y: 150 }] };
+  const view = createGraphView(el, { width: 600, height: 300, label: 'Edmonds-Karp na rede 1000/1: duas iterações' });
+  // 0: fluxo zero · 1: s→x→t (1000) · 2: + s→y→t (1000)
+  const states = [
+    { flow: [0, 0, 0, 0, 0], path: [] },
+    { flow: [1000, 0, 1000, 0, 0], path: [0, 2] },
+    { flow: [1000, 1000, 1000, 1000, 0], path: [0, 1, 2, 3] },
+  ];
+  let k = 2;
+  const draw = () => {
+    const st = states[k];
+    const model = networkModel(net, st.flow, { showCost: false, pathEdges: new Map(st.path.map((i) => [i, 'fwd'])) });
+    // como no slide: rótulos fora das arestas, caminho em roxo (sem o vermelho de saturada)
+    model.edges.forEach((e) => { e.cls = e.cls.filter((c) => c !== 'is-sat'); });
+    model.labelsOutside = true;
+    model.labelOffset = 36;
+    view.render(model);
+    el.dataset.step = String(k);
+  };
+  const inPres = () => document.body.classList.contains('modo-apresentacao');
+  registerStepper(el, {
+    next: () => { if (k >= 2) return false; k++; draw(); return true; },
+    prev: () => { if (k <= 0) return false; k--; draw(); return true; },
+  });
+  // na apresentação, ao entrar no slide começa vazio e o passador mostra as duas iterações;
+  // no Modo Estudo, mostra o resultado final
+  const scene = el.closest('.scene');
+  if (scene) new MutationObserver(() => {
+    const want = inPres() && scene.classList.contains('current') ? null : 2;
+    if (want === 2 && k !== 2 && !inPres()) { k = 2; draw(); }
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  if (scene) new MutationObserver((muts) => {
+    for (const m of muts) {
+      const was = (m.oldValue || '').includes('current');
+      if (inPres() && scene.classList.contains('current') && !was) { k = 0; draw(); }
+    }
+  }).observe(scene, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+  if (inPres()) k = 0;
+  draw();
+}
+
+// ---------- “Um novo critério: pedágio”: soluções A e B lado a lado, como no slide ----------
+export function wPedagio(el) {
+  const sols = [
+    { name: 'Solução A', f: DIAMOND_FLOWS.solucaoA },
+    { name: 'Solução B', f: DIAMOND_FLOWS.solucaoB },
+  ];
+  const diff = DIAMOND.edges.map((_, i) => i).filter((i) => DIAMOND_FLOWS.solucaoA[i] !== DIAMOND_FLOWS.solucaoB[i]);
+  const root = h(`<div class="w pedagio">${sols.map((x, i) => `
+    <figure class="panel ped-sol ${i ? 'b' : 'a'}"><figcaption>${x.name} <small>fluxo/capacidade [custo]</small></figcaption>
+      <div data-ref="g${i}"></div>
+      <div class="ped-stats"><span>Fluxo</span><b>${flowValue(DIAMOND, x.f)}</b><span>Custo</span><b class="cost">${flowCost(DIAMOND, x.f)}</b></div>
+    </figure>`).join('')}</div>`);
+  el.appendChild(root);
+  const r = refs(root);
+  const views = sols.map((x, i) => createGraphView(r[`g${i}`], { label: `${x.name}: fluxo 5, custo ${flowCost(DIAMOND, x.f)}` }));
+  let showDiff = false;
+  const draw = () => {
+    sols.forEach((x, i) => {
+      const edgeCls = showDiff ? Object.fromEntries(diff.map((d) => [d, ['is-diff']])) : {};
+      views[i].render(networkModel(DIAMOND, x.f, { edgeCls }));
+    });
+    root.classList.toggle('show-diff', showDiff);
+  };
+  registerStepper(el, {
+    next: () => { if (showDiff) return false; showDiff = true; draw(); return true; },
+    prev: () => { if (!showDiff) return false; showDiff = false; draw(); return true; },
+  });
+  draw();
+}
+
 export const WIDGETS = {
+  pedagio: wPedagio,
+  ekgraph: wEkGraph,
+  edge: wEdge,
+  resnet: wResNet,
+  netcost: wNetCost,
+  metodo: wMetodo,
   ideia: wIdeia,
   w1: w1Solutions, w2: w2Flow, pair: wResidualPair, w4: w4Manual, w5: w5Race, w7: w7Dijkstra, w8: w8Cycle,
 };
