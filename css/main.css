@@ -37,7 +37,6 @@ li { margin-bottom: .25em; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .icon-btn { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; height: 36px; min-width: 36px; font-size: 1rem; cursor: pointer; color: var(--ink); }
 .pres-only { display: none !important; }
-.modo-apresentacao .pres-only { display: revert !important; }
 
 /* ---------- layout de estudo ---------- */
 .layout { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); }
@@ -224,41 +223,8 @@ textarea { width: 100%; font-family: var(--mono); }
 footer.site { padding: 24px clamp(16px, 4vw, 56px) 40px; font-size: .85rem; color: var(--muted); }
 
 /* ---------- Modo Apresentação ---------- */
-.modo-apresentacao { --fs: 24px; }
-.modo-apresentacao .layout { display: block; }
-.modo-apresentacao .sidebar { display: none; }
-.modo-apresentacao .study, .modo-apresentacao .study-only { display: none !important; }
-.modo-apresentacao .secao { border: 0; padding: 0; }
-.modo-apresentacao .secao > header { display: none; }
-.modo-apresentacao .scene { display: none; max-width: none; min-height: calc(100vh - var(--topbar)); padding: 20px clamp(20px, 3vw, 48px) 32px; border: 0; }
-.modo-apresentacao .scene.current { display: block; }
-.modo-apresentacao .scene h2 { font-size: 1.6rem; }
-.modo-apresentacao .scene .kicker { display: block; }
-.modo-apresentacao footer.site { display: none; }
-.modo-apresentacao .graph .edge-label, .modo-apresentacao .graph .edge-label-bg { font-size: 21px; }
-.modo-apresentacao .graph .node-label { font-size: 22px; }
-.modo-apresentacao .pseudo { font-size: .66rem; }
-.modo-apresentacao .sim-board { grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); }
-.modo-apresentacao .sim-graphs { grid-template-columns: 1fr 1fr; }
-.modo-apresentacao .sim-text { font-size: .78rem; }
-.modo-apresentacao .sim-stats dd { font-size: .85rem; }
-.modo-apresentacao .sim-summary { font-size: .68rem; }
-.modo-apresentacao .btn, .modo-apresentacao select { font-size: .62rem; }
-.modo-apresentacao .w-toolbar, .modo-apresentacao .sim-toolbar, .modo-apresentacao .sim-controls { font-size: .62rem; }
-.modo-apresentacao .info, .modo-apresentacao .verdict { font-size: .8rem; }
-.modo-apresentacao table { font-size: .7rem; }
-.modo-apresentacao .graph { max-height: 52vh; }
-.modo-apresentacao .cmp-grid .graph { max-height: 30vh; }
-.modo-apresentacao .counter, .modo-apresentacao .log, .modo-apresentacao .cards { font-size: .75rem; }
-.modo-apresentacao .tl-item:not(.star) { display: none; }
-.modo-apresentacao .w1-cols { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 .w1 .w-grid { grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr); }
 @media (max-width: 1024px) { .w1 .w-grid { grid-template-columns: 1fr; } }
-.modo-apresentacao .tl-card { font-size: .9rem; }
-.modo-apresentacao .tl-title { font-size: .7rem; }
-.modo-apresentacao .w7 .graph { max-height: 36vh; }
-.modo-apresentacao .lead { font-size: .95rem; }
-.modo-apresentacao .pres-nav { display: flex; }
 .pres-nav { display: none; position: fixed; right: 14px; bottom: 14px; gap: 8px; z-index: 40; }
 .pres-nav button { opacity: .55; }
 .pres-nav button:hover { opacity: 1; }
@@ -268,7 +234,7 @@ footer.site { padding: 24px clamp(16px, 4vw, 56px) 40px; font-size: .85rem; colo
   .layout { grid-template-columns: 1fr; }
   .sidebar { position: fixed; left: 0; top: var(--topbar); width: min(300px, 85vw); z-index: 25; transform: translateX(-105%); transition: transform .2s; box-shadow: 0 0 40px rgba(0,0,0,.15); }
   .menu-open .sidebar { transform: none; }
-  .sim-board, .modo-apresentacao .sim-board { grid-template-columns: 1fr; }
+  .sim-board { grid-template-columns: 1fr; }
   .cols, .cols.wide-left, .title-hero, .ed-grid { grid-template-columns: 1fr; }
   .cmp-grid, .synth { grid-template-columns: 1fr; }
 }
@@ -347,16 +313,10 @@ footer.site { padding: 24px clamp(16px, 4vw, 56px) 40px; font-size: .85rem; colo
 .bar-legend i.free { background: #e6eef2; border: 1px dashed #b9cbd3; }
 
 /* troca de cena suave no Modo Apresentação */
-.modo-apresentacao .scene.current { animation: scene-in .4s ease-out; }
 @keyframes scene-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 /* Apresentação: a cena da rede sempre em duas colunas, com o grafo grande */
-.modo-apresentacao .split-rede { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-.modo-apresentacao .split-text { font-size: .9rem; }
-.modo-apresentacao .w2 .graph { max-height: 46vh; }
-.modo-apresentacao .w2-card { font-size: .85rem; min-height: 7.5em; }
-.modo-apresentacao .w2 .hint { font-size: .6rem; }
-@media (max-width: 760px) { .split-rede, .modo-apresentacao .split-rede { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .split-rede { grid-template-columns: 1fr; } }
 
 /* ---------- cena “A ideia central” ---------- */
 .ideia { --vel: #0e7490; --vel-bg: #e0f4f8; --custo: #6d28d9; --custo-bg: #f1eafe; max-width: 980px; margin: 0 auto; text-align: center; }
@@ -383,11 +343,7 @@ footer.site { padding: 24px clamp(16px, 4vw, 56px) 40px; font-size: .85rem; colo
 .ideia-card:hover { box-shadow: 0 6px 18px rgba(0,0,0,.08); transform: translateY(-2px); }
 .ideia-foot { margin-top: 18px; font-style: italic; color: var(--muted); }
 /* Apresentação: os ramos aparecem um por vez com o passador */
-.modo-apresentacao .ideia[data-shown="0"] .br-vel, .modo-apresentacao .ideia[data-shown="0"] .br-custo, .modo-apresentacao .ideia[data-shown="1"] .br-custo { opacity: 0; stroke-dashoffset: 200; }
-.modo-apresentacao .ideia[data-shown="0"] .ideia-card.vel, .modo-apresentacao .ideia[data-shown="0"] .ideia-card.custo, .modo-apresentacao .ideia[data-shown="1"] .ideia-card.custo { opacity: 0; transform: translateY(12px); }
-.modo-apresentacao .ideia:not([data-shown="2"]) .ideia-foot { opacity: 0; }
 .ideia-foot { transition: opacity .4s; }
-.modo-apresentacao .ideia { font-size: .95rem; }
 @media (max-width: 760px) { .ideia-branches { grid-template-columns: 1fr; gap: 12px; } .ideia-arrows { display: none; } .ideia-gap-tag { position: static; display: block; transform: none; margin-top: 6px; } }
 
 /* ---------- par residual (cenas “Grafo residual” e “com custos”) ---------- */
@@ -414,11 +370,8 @@ footer.site { padding: 24px clamp(16px, 4vw, 56px) 40px; font-size: .85rem; colo
 .pair-note p { margin: 0; }
 .pair-note .pair-key { font-size: 1.05em; }
 .pair-note .legend { margin: 2px 0 0; }
-.modo-apresentacao .wpair .graph { max-height: 44vh; }
 .wpair .panel { display: flex; flex-direction: column; }
 .wpair .panel > div { flex: 1; display: flex; align-items: center; }
-.modo-apresentacao .pair-bottom { font-size: .8rem; }
-.modo-apresentacao .pair-slider { font-size: .75rem; }
 @media (max-width: 900px) { .pair-graphs, .pair-bottom, .pair-bottom.two { grid-template-columns: 1fr; } }
 
 /* ---------- slides 2025: sumário, aresta ampliada, método, custo ---------- */
@@ -487,79 +440,28 @@ footer.site { padding: 24px clamp(16px, 4vw, 56px) 40px; font-size: .85rem; colo
 .crit.c3 em { color: var(--path); }
 a.crit:hover { box-shadow: 0 6px 18px rgba(0,0,0,.08); transform: translateY(-2px); }
 .metodo-foot { margin-top: 14px; text-align: center; font-weight: 700; color: var(--path); transition: opacity .4s; }
-.modo-apresentacao .metodo[data-shown="0"] .ar1, .modo-apresentacao .metodo[data-shown="0"] .c1,
-.modo-apresentacao .metodo:is([data-shown="0"], [data-shown="1"]) .ar2, .modo-apresentacao .metodo:is([data-shown="0"], [data-shown="1"]) .c2,
-.modo-apresentacao .metodo:not([data-shown="3"]) .ar3, .modo-apresentacao .metodo:not([data-shown="3"]) .c3,
-.modo-apresentacao .metodo:not([data-shown="3"]) .metodo-foot { opacity: 0; }
-.modo-apresentacao .metodo .crit { transform: none; }
-.modo-apresentacao .metodo { font-size: .9rem; }
 
 .synth-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: center; }
 .mini-pseudo { margin: 0; }
 .ek-facts .big-stats strong { font-size: 1.4rem; }
-.modo-apresentacao .split-text .edge-zoom, .modo-apresentacao .split-text .def-card, .modo-apresentacao .split-text .key-msg, .modo-apresentacao .split-text .cost-rules { font-size: .9em; }
-.modo-apresentacao .resnet .graph, .modo-apresentacao .netcost .graph { max-height: 44vh; }
-.modo-apresentacao .res-table { font-size: .62rem; }
-.modo-apresentacao .resnet .info { font-size: .72rem; }
 @media (max-width: 900px) { .sumario, .synth-top, .crit-cards, .edge-zoom { grid-template-columns: 1fr; } .metodo-arrows { display: none; } }
 .res-table td { font-size: 1.05em; font-variant-numeric: tabular-nums; }
 .res-table td:last-child, .res-table th:last-child { text-align: center !important; }
-.modo-apresentacao .res-table { font-size: .68rem; }
-.modo-apresentacao .res-table th { font-size: .6rem; }
 .cost-rules > div { grid-template-columns: 6.6em 1fr; }
 .cost-rules dt { white-space: nowrap; }
 /* “Grafo residual”: definições primeiro, grafo do exemplo do outro lado */
-.split-rede.text-first, .modo-apresentacao .split-rede.text-first { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
-@media (max-width: 760px) { .split-rede.text-first, .modo-apresentacao .split-rede.text-first { grid-template-columns: 1fr; } }
+.split-rede.text-first { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+@media (max-width: 760px) { .split-rede.text-first { grid-template-columns: 1fr; } }
 
 /* ---------- Legibilidade no projetor (Modo Apresentação) ----------
    Base do modo = 24px. Nada de texto de leitura abaixo de ~18px. */
-.modo-apresentacao .hint { font-size: .75rem; }
-.modo-apresentacao .btn, .modo-apresentacao select, .modo-apresentacao input { font-size: .72rem; }
-.modo-apresentacao .w-toolbar, .modo-apresentacao .sim-toolbar, .modo-apresentacao .sim-controls, .modo-apresentacao .pair-slider { font-size: .72rem; }
-.modo-apresentacao .info, .modo-apresentacao .verdict, .modo-apresentacao .resnet .info { font-size: .85rem; }
-.modo-apresentacao table, .modo-apresentacao .res-table, .modo-apresentacao .sim-summary { font-size: .8rem; }
-.modo-apresentacao th, .modo-apresentacao .res-table th { font-size: .66rem; }
-.modo-apresentacao .counter, .modo-apresentacao .log, .modo-apresentacao .cards { font-size: .85rem; }
-.modo-apresentacao .sim-text { font-size: .85rem; }
-.modo-apresentacao .sim-stats dt, .modo-apresentacao .cmp-stats dt { font-size: .62rem; }
-.modo-apresentacao .sim-stats dd, .modo-apresentacao .cmp-stats dd { font-size: .95rem; }
-.modo-apresentacao .pseudo { font-size: .76rem; }
-.modo-apresentacao .w2-card { font-size: .92rem; }
-.modo-apresentacao figure.panel figcaption { font-size: .78rem; }
-.modo-apresentacao .split-text { font-size: .95rem; }
-.modo-apresentacao .split-text .edge-zoom, .modo-apresentacao .split-text .def-card,
-.modo-apresentacao .split-text .key-msg, .modo-apresentacao .split-text .cost-rules { font-size: 1em; }
-.modo-apresentacao .zoom-legend { font-size: .92em; }
-.modo-apresentacao .pair-bottom { font-size: .9rem; }
-.modo-apresentacao .metodo { font-size: 1rem; }
-.modo-apresentacao .metodo-code pre { font-size: .8em; }
-.modo-apresentacao .crit span, .modo-apresentacao .crit em { font-size: .9em; }
-.modo-apresentacao .lead { font-size: 1.05rem; }
-.modo-apresentacao .total-line { font-size: .95rem; }
 /* aresta ampliada: o desenho é pequeno, então os rótulos crescem */
 .edge-zoom { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
 .edge-zoom .graph .edge-label, .edge-zoom .graph .edge-label-bg { font-size: 24px; }
 .edge-zoom .graph .node-label { font-size: 22px; }
 /* rótulos dos grafos maiores e mais firmes na projeção */
-.modo-apresentacao .graph .edge-label, .modo-apresentacao .graph .edge-label-bg { font-size: 23px; }
-.modo-apresentacao .graph .node-label { font-size: 24px; }
-.modo-apresentacao .graph .badge text { font-size: 19px; }
-.modo-apresentacao .graph .edge-label { stroke-width: 7px; }
 /* o rem segue o modo: no projetor tudo cresce junto */
-html.pres { font-size: 22px; }
-.modo-apresentacao .sim-board { grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr); }
-.modo-apresentacao .sim-side .pseudo { font-size: .6rem; }
-.modo-apresentacao .sim-graphs .graph { max-height: 46vh; }
 /* simulador no projetor: grafos grandes lado a lado; estado e explicação embaixo */
-.modo-apresentacao .sim-board { grid-template-columns: 1fr; align-items: start; }
-.modo-apresentacao .sim-graphs { grid-template-columns: 1fr 1fr; align-items: start; }
-.modo-apresentacao .sim-graphs .graph { max-height: 44vh; }
-.modo-apresentacao .sim-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; align-items: stretch; }
-.modo-apresentacao .sim-side > [data-ref="pseudo"] { display: none; }
-.modo-apresentacao .sim-stats { grid-template-columns: repeat(3, 1fr); }
-.modo-apresentacao .sim-text { display: flex; align-items: center; }
-@media (max-height: 820px) { .modo-apresentacao .sim-graphs .graph { max-height: 36vh; } .modo-apresentacao .resnet .graph, .modo-apresentacao .netcost .graph { max-height: 38vh; } }
 
 /* ---------- Edmonds-Karp: pseudocódigo grande e central, grafo + texto embaixo ---------- */
 .ek { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
@@ -575,8 +477,6 @@ html.pres { font-size: 22px; }
 .ek-cx b { font-size: 1.2em; }
 .ek-callout { padding: 12px 16px; border-radius: 12px; background: var(--path-bg); color: var(--max-1); }
 .ek-callout b { color: var(--path); }
-.modo-apresentacao .ek { font-size: 1rem; }
-.modo-apresentacao .ek-code pre { font-size: .9em; }
 @media (max-width: 900px) { .ek-bottom { grid-template-columns: 1fr; } }
 /* grafo do Edmonds-Karp como no slide */
 .ek-graph .graph .node.is-source circle { fill: #d6f1f6; stroke: var(--ink); }
@@ -602,8 +502,6 @@ html.pres { font-size: 22px; }
 .path-order { text-align: center; font-size: 1.15em; margin-top: 8px !important; }
 .path-order b { color: var(--path); }
 .path-order i { color: var(--muted); margin: 0 12px; }
-.modo-apresentacao .pedagio .graph { max-height: 38vh; }
-.modo-apresentacao .pedagio-text { font-size: .95rem; }
 @media (max-width: 760px) { .pedagio { grid-template-columns: 1fr; } }
 .ped-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); background: #fff; }
 .ped-stats span { background: var(--surface); text-align: center; }
@@ -628,3 +526,72 @@ html.pres { font-size: 22px; }
 /* aresta ampliada sozinha (sem legenda ao lado): centralizada no container */
 .edge-zoom.single { grid-template-columns: 1fr; justify-items: center; }
 .edge-zoom.single > [data-widget] { width: min(100%, 420px); }
+
+/* ---------- componentes das cenas alinhadas ao roteiro (os dois modos) ---------- */
+.mono, td.mono { font-family: var(--mono); }
+.team { margin: 0; display: grid; gap: 4px; font-size: .95rem; color: var(--ink-2); }
+.team > div { display: flex; gap: .5em; flex-wrap: wrap; }
+.team dt { font-weight: 700; color: var(--ink); }
+.team dt::after { content: ':'; }
+.team dd { margin: 0; }
+.title-text { min-width: 0; }
+
+/* etiqueta da etapa (execuções passo a passo), à direita do título */
+h2 .etapa:empty { display: none; }
+h2 .etapa { float: right; font-size: .72em; font-weight: 700; color: var(--path); background: var(--path-bg); border-radius: 999px; padding: 2px 14px; margin-top: .15em; }
+h2 .etapa[data-cls="bad"] { color: var(--sat); background: #fdecec; }
+h2 .etapa[data-cls="good"] { color: var(--good); background: var(--good-bg); }
+h2 .obrigado { float: right; font-size: .8em; color: var(--gap); }
+.good-word { color: var(--good); }
+
+/* Ford-Fulkerson passo a passo */
+.ff-graphs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.ff-table td, .ff-table th { text-align: center; }
+.ff-table tr.vazia td { color: transparent; }
+.ff-table tr.atual td { background: var(--path-bg); color: var(--path); font-weight: 700; }
+.ff-msg { margin: 8px 0 0; padding: 8px 14px; border-radius: 10px; background: var(--surface); min-height: 2.2em; }
+
+/* Estradas com pedágio */
+.estradas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px; align-items: start; }
+.estradas-text { display: flex; flex-direction: column; gap: 14px; }
+.estradas-text p { margin: 0; }
+table.trad td, table.trad th { vertical-align: middle; }
+table.trad td:first-child { width: 2.6em; text-align: center; }
+.ico { width: 1.6em; height: 1.6em; vertical-align: middle; }
+.ico-cell { color: var(--ink-2); display: inline-block; }
+.ico-cell.dep { color: var(--gap); }
+.ico-cell.cost, code.cost, .cost-txt { color: var(--cost); }
+.graph .ico-deposito { color: var(--gap); }
+.graph .ico-cidade { color: var(--edge); }
+.antes-agora { padding: 12px 16px; border-radius: 12px; background: var(--path-bg); display: grid; gap: 6px; }
+.antes-agora p { margin: 0; }
+.antes-agora .antes { color: var(--muted); }
+.antes-agora .agora { color: var(--path); }
+.caminhoes { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+.caminhoes p, .estradas-foot { margin: 0; }
+.caminhoes b { color: var(--gap); }
+.trucks { display: inline-flex; gap: 4px; color: var(--edge); flex: none; }
+.estradas-foot { margin-top: 8px; }
+@media (max-width: 900px) { .estradas { grid-template-columns: 1fr; } }
+
+/* Como achar o caminho mais barato */
+.busca-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 10px; }
+.bc { border-radius: 12px; padding: 10px 14px; background: var(--surface); border-left: 5px solid var(--sat); }
+.bc.yes { background: var(--good-bg); border-left-color: var(--good); }
+.bc > b { font-size: 1.1em; }
+.bc .veredito { font-weight: 700; color: var(--sat); margin-left: .3em; }
+.bc.yes .veredito { color: var(--good); }
+.bc p { margin: 4px 0 0; }
+.busca-nota { margin: 0; color: var(--ink-2); }
+@media (max-width: 900px) { .busca-cards { grid-template-columns: 1fr; } }
+
+/* simulador: conclusões ao terminar (só aparecem no fim) */
+.sim-fim { display: none; }
+.sim[data-kind="done"] .sim-fim { display: grid; gap: 6px; padding: 10px 14px; border-radius: 0 8px 8px 0; background: var(--good-bg); border-left: 4px solid var(--good); }
+.sim-fim p { margin: 0; }
+.sim-summary tr.atual td { background: var(--path-bg); color: var(--path); font-weight: 600; }
+
+.synth-note { margin-top: 14px; }
+.otimo-def { margin-top: 10px; }
+.modo-estudo .ff-table tr.vazia { display: none; }
+.nw { white-space: nowrap; }

@@ -1,17 +1,17 @@
 // O método de Ford-Fulkerson. A estratégia de busca é o "critério" de escolha do caminho.
 // A execução devolve um RASTRO: lista de passos com o estado completo em cada um.
 // A interface só percorre esse rastro (avançar, voltar, comparar).
-import { zeroFlow, flowCost, flowValue, edgeName } from '../core/network.js?v=202612012037';
-import { buildArcs, residualCap, pathNodes, pathCost, bottleneck, applyPath, minCut, arcName } from '../core/residual.js?v=202612012037';
-import { STRATEGIES } from './search.js?v=202612012037';
+import { zeroFlow, flowCost, flowValue, edgeName } from '../core/network.js?v=202612012241';
+import { buildArcs, residualCap, pathNodes, pathCost, bottleneck, applyPath, minCut, arcName } from '../core/residual.js?v=202612012241';
+import { STRATEGIES } from './search.js?v=202612012241';
 
 export const PSEUDO_LINES = [
   '{NOME}(rede, origem, destino):',
   '    zerar o fluxo de todas as arestas',
   '    enquanto existir caminho da origem ao destino no grafo residual:',
-  '        caminho    ← [ {LACUNA} ]',
-  '        quantidade ← menor capacidade residual ao longo do caminho',
-  '        enviar quantidade pelo caminho   // soma nas idas, subtrai nas voltas',
+  '        caminho ← [ {LACUNA} ]',
+  '        gargalo ← menor capacidade residual ao longo do caminho',
+  '        enviar gargalo pelo caminho   // soma nas idas, subtrai nas voltas',
   '    devolver o fluxo',
 ];
 
@@ -37,7 +37,7 @@ export function run(net, key, opts = {}) {
 
   steps.push({
     ...base(), kind: 'init', line: 1,
-    text: 'Começamos com fluxo zero em todas as arestas. O grafo residual é igual à rede: só idas, com toda a capacidade livre.',
+    text: 'Começamos com fluxo zero em todas as arestas. No grafo residual, as idas têm toda a capacidade livre e as voltas têm 0 (tracejadas).',
   });
 
   let error = null;

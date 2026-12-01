@@ -2,8 +2,8 @@
 // Um "modelo" descreve o que desenhar:
 //   { nodes: [{ id, x, y, cls?, badge? }], edges: [{ key, from, to, label: [{text, cls}], cls: [], title? }] }
 // networkModel() e residualModel() traduzem o estado do algoritmo nesse modelo.
-import { buildArcs, residualCap } from '../core/residual.js?v=202612012037';
-import { edgeName } from '../core/network.js?v=202612012037';
+import { buildArcs, residualCap } from '../core/residual.js?v=202612012241';
+import { edgeName } from '../core/network.js?v=202612012241';
 
 const NS = 'http://www.w3.org/2000/svg';
 const R = 22;
@@ -16,7 +16,7 @@ function el(tag, attrs = {}, parent) {
   return node;
 }
 
-const MARKERS = ['base', 'path', 'sat', 'rev', 'cycle', 'muted', 'cut', 'in', 'out', 'sel'];
+const MARKERS = ['base', 'path', 'sat', 'rev', 'cycle', 'muted', 'cut', 'in', 'out', 'sel', 'zero', 'zerorev'];
 
 export function createGraphView(container, opts = {}) {
   const { width = 600, height = 340, label = 'Grafo', onEdgeClick, onNodeClick, onNodeDrag } = opts;
@@ -76,11 +76,12 @@ export function createGraphView(container, opts = {}) {
       const ex = p2.x + ((cx - p2.x) / d2) * (R + 3), ey = p2.y + ((cy - p2.y) / d2) * (R + 3);
       const d = bend ? `M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}` : `M${sx} ${sy}L${ex} ${ey}`;
       const cls = e.cls || [];
-      const marker = ['in', 'out', 'selected', 'cycle', 'path', 'cut', 'sat', 'rev', 'muted'].find((c) => cls.includes(`is-${c}`)) || 'base';
+      const marker = cls.includes('is-zero') ? (cls.includes('is-rev') ? 'zerorev' : 'zero')
+        : ['in', 'out', 'selected', 'cycle', 'path', 'cut', 'sat', 'undo', 'rev', 'muted'].find((c) => cls.includes(`is-${c}`)) || 'base';
       const g = el('g', { class: `edge ${cls.join(' ')}`, 'data-key': e.key }, gEdges);
       if (e.title) el('title', {}, g).textContent = e.title;
       el('path', { d, class: 'edge-hit' }, g);
-      el('path', { d, class: 'edge-line', 'marker-end': `url(#${id}-${marker === 'selected' ? 'sel' : marker})` }, g);
+      el('path', { d, class: 'edge-line', 'marker-end': `url(#${id}-${marker === 'selected' ? 'sel' : marker === 'undo' ? 'rev' : marker})` }, g);
       if (cls.includes('is-flowing')) el('path', { d, class: 'edge-flow' }, g);
       if (onEdgeClick) {
         g.setAttribute('tabindex', '0');
@@ -196,19 +197,21 @@ export function networkModel(net, flow, opts = {}) {
 }
 
 /**
- * Residual: só arcos com capacidade residual > 0. Rótulo "capacidade [custo]".
+ * Residual: arcos com capacidade residual > 0. Rótulo "capacidade [custo]".
  * Ida em cinza, volta em laranja tracejado.
+ * opts.showZero: desenha também os arcos de capacidade 0 (tracejados e esmaecidos), como nos slides.
  */
 export function residualModel(net, flow, opts = {}) {
-  const { showCost = true, pathArcs = [], bottleneckArcs = [], cycleArcs = [], hideReverse = false, badges = {}, cutSet = null, flowing = false } = opts;
+  const { showCost = true, pathArcs = [], bottleneckArcs = [], cycleArcs = [], hideReverse = false, badges = {}, cutSet = null, flowing = false, showZero = false } = opts;
   const G = opts.G || buildArcs(net);
   const edges = [];
   for (const arc of G.arcs) {
     const r = residualCap(net, flow, arc);
-    if (r <= 0) continue;
+    if (r <= 0 && !showZero) continue;
     if (hideReverse && arc.reverse) continue;
     const cls = [];
     if (arc.reverse) cls.push('is-rev');
+    if (r <= 0) cls.push('is-zero');
     if (flowing) cls.push('is-flowing');
     if (pathArcs.includes(arc.id)) cls.push('is-path');
     if (bottleneckArcs.includes(arc.id)) cls.push('is-bottleneck');

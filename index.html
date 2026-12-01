@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fluxo máximo de custo mínimo — Grafos (DIM0549) · UFRN</title>
 <meta name="description" content="Página interativa sobre o problema do fluxo máximo de custo mínimo: redes de fluxo, Ford-Fulkerson, Edmonds-Karp, Successive Shortest Path e um simulador passo a passo.">
-<link rel="stylesheet" href="css/tokens.css?v=202612012037">
-<link rel="stylesheet" href="css/main.css?v=202612012037">
-<link rel="stylesheet" href="css/graph.css?v=202612012037">
+<link rel="stylesheet" href="css/tokens.css?v=202612012241">
+<link rel="stylesheet" href="css/main.css?v=202612012241">
+<link rel="stylesheet" href="css/graph.css?v=202612012241">
+<link rel="stylesheet" href="css/apresentacao.css?v=202612012241">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='6' cy='16' r='4' fill='%236d28d9'/%3E%3Ccircle cx='26' cy='16' r='4' fill='%236d28d9'/%3E%3Cpath d='M10 16h12' stroke='%236d28d9' stroke-width='3'/%3E%3C/svg%3E">
 </head>
 <body class="modo-estudo">
@@ -37,8 +38,8 @@
     <li><a href="#relembrando">1. Fluxo em redes e grafo residual</a></li>
     <li><a href="#ford-fulkerson">2. Revisão de Ford-Fulkerson</a></li>
     <li><a href="#edmonds-karp">3. Critério: velocidade (Edmonds-Karp)</a></li>
-    <li class="main-topic"><a href="#custo-minimo">4. Critério: custo (fluxo máximo de custo mínimo)</a></li>
-    <li class="main-topic"><a href="#simulador">Execução no simulador</a></li>
+    <li class="main-topic"><a href="#custo-minimo">4. Critério: custo (estradas com pedágio)</a></li>
+    <li class="main-topic"><a href="#simulador">Custo mínimo: execução</a></li>
     <li><a href="#busca">Como achar o caminho mais barato</a></li>
     <li><a href="#otimalidade">Por que o resultado é ótimo</a></li>
     <li><a href="#sintese">5. Síntese</a></li>
@@ -55,7 +56,7 @@
     <li><a href="#referencias">Referências</a></li>
   </ol>
   <p class="side-title">Atalhos</p>
-  <p class="muted" style="padding:0 10px;font-size:.8rem">No Modo Apresentação: <kbd>→</kbd>/<kbd>←</kbd> ou passador avançam a interação e depois o slide · <kbd>F</kbd> tela cheia · <kbd>T</kbd> cronômetro · <kbd>N</kbd> notas.</p>
+  <p class="muted" style="padding:0 10px;font-size:.8rem">No Modo Apresentação: <kbd>→</kbd>/<kbd>←</kbd> ou passador avançam a interação e depois o slide · <kbd>F</kbd> tela cheia · <kbd>T</kbd> cronômetro · <kbd>N</kbd> notas · <kbd>M</kbd> mostra a barra do topo.</p>
 </nav>
 <main id="conteudo">
 
@@ -63,14 +64,18 @@
 <section id="abertura" class="secao">
   <div class="scene" id="cena-titulo" data-time="20" data-title="Título">
     <div class="title-hero">
-      <div>
+      <div class="title-text">
         <p class="kicker">Grafos (DIM0549) · UFRN</p>
         <h1>Fluxo máximo de custo mínimo</h1>
         <p class="lead">Um método, vários critérios de escolha.</p>
-        <p class="team"><b>Discentes:</b> Carlos Eduardo · Iara Kelly · Natalya Gabriele · Vanessa Maria<br><b>Docente:</b> Rafael Beserra Gomes</p>
-        <p class="study muted">Esta página tem dois modos. <b>Apresentação</b>: os 17 slides da aula, com as interações. <b>Estudo</b>: tudo aberto, com explicações completas, aplicações, exercícios e referências. Troque no topo da página.</p>
+        <dl class="team">
+          <div><dt>Discentes</dt><dd><span class="nw">Carlos Eduardo</span> · <span class="nw">Iara Kelly</span> · <span class="nw">Natalya Gabriele</span> · <span class="nw">Vanessa Maria</span></dd></div>
+          <div><dt>Docente</dt><dd>Rafael Beserra Gomes</dd></div>
+          <div><dt>Disciplina</dt><dd>Grafos (DIM0549)</dd></div>
+        </dl>
+        <p class="study muted">Esta página tem dois modos. <b>Apresentação</b>: as cenas da aula, com as interações, cada uma do tamanho de um slide 16:9. <b>Estudo</b>: tudo aberto, com explicações completas, aplicações, exercícios e referências. Troque no topo da página.</p>
       </div>
-      <div class="panel" data-graph="diamond" data-label="A rede de exemplo: capacidade e custo de cada aresta"></div>
+      <div class="panel title-graph" data-graph="diamond" data-label="A rede de exemplo: capacidade e custo de cada aresta"></div>
     </div>
     <aside class="notes"><p>Boa tarde, pessoal. Hoje a gente vai falar sobre o problema do fluxo máximo de custo mínimo. A ideia é mostrar que ele não é um assunto novo e isolado: é uma variação de algo que vocês já conhecem.</p></aside>
   </div>
@@ -87,13 +92,15 @@
       </ol>
       <div class="panel toc-graph" data-graph="diamond" data-label="A rede de exemplo"></div>
     </div>
-    <aside class="notes"><p>Este é o caminho de hoje. Primeiro, relembramos como é uma rede de fluxo e o seu grafo residual. Depois, uma revisão curta de Ford-Fulkerson, que é onde aparece a ideia central de hoje. Em seguida, dois critérios para escolher o caminho: um pensando em velocidade, com BFS, que dá Edmonds-Karp, e outro pensando em custo, com Bellman-Ford, que é o tema principal. No fim, juntamos tudo numa síntese.</p></aside>
+    <aside class="notes"><p>Este é o caminho de hoje. Primeiro, relembramos rapidamente como é uma rede de fluxo e o seu grafo residual. Depois, uma revisão curta de Ford-Fulkerson, que é onde aparece a ideia central de hoje. Em seguida, dois critérios para escolher o caminho: um pensando em velocidade, com BFS, que dá Edmonds-Karp, e outro pensando em custo, com Bellman-Ford, que é o tema principal. No fim, juntamos tudo numa síntese.</p></aside>
   </div>
 </section>
 
 <!-- ===================== RELEMBRANDO ===================== -->
+<!-- As cenas “Fluxo em redes” e “Grafo residual” têm o mesmo layout: na apresentação, a segunda
+     aparece sobre a primeira (data-transicao="fade") e o residual “se forma” no lugar da rede. -->
 <section id="relembrando" class="secao">
-  <div class="scene" id="cena-rede" data-time="75" data-title="Fluxo em redes">
+  <div class="scene quadro" id="cena-rede" data-time="75" data-title="Fluxo em redes">
     <p class="kicker">Relembrando</p>
     <h2>Fluxo em redes</h2>
     <div class="split-rede text-first">
@@ -125,10 +132,10 @@
       <p>O valor do fluxo é |f| = Σ f(s, v) − Σ f(v, s). Um <span class="term" data-term="corte s–t">corte s–t</span> divide V em S (com s) e T (com t); sua capacidade é a soma de c(u, v) com u ∈ S e v ∈ T. O <b>teorema do fluxo máximo e corte mínimo</b> diz que o valor máximo de um fluxo é igual à menor capacidade de um corte.</p>
       <p>Na rede de exemplo, o corte S = {s} tem capacidade 3 + 2 = 5. Nenhum fluxo passa de 5 — e o simulador mostra um fluxo de valor 5, logo 5 é o máximo.</p>
     </details>
-    <aside class="notes"><p>Vamos começar relembrando como é um problema de fluxo em redes. Esta é a rede que vamos usar a apresentação inteira: um grafo dirigido, com uma fonte, s, um sumidouro, t, e dois vértices no meio, a e b. Cada aresta tem uma capacidade: o máximo que pode passar por ela.</p><p>[Apontar para a aresta ampliada.] O rótulo mostra o fluxo e a capacidade. Dois barra três quer dizer que passam 2 unidades numa aresta que comporta 3.</p><p>Um fluxo é válido se obedece a duas regras. Primeira: nenhuma aresta passa da capacidade. Segunda: em cada vértice do meio, o que entra é igual ao que sai. [Passador: a, depois b.] No a, entram 2 e saem 1 mais 1. No b, entram 1 mais 1 e saem 2.</p><p>O valor do fluxo é o que sai de s: aqui, 3. E o problema do fluxo máximo é enviar o máximo possível de s até t.</p></aside>
+    <aside class="notes"><p>Vamos começar relembrando como é um problema de fluxo em redes. Esta é a rede que vamos usar a apresentação inteira: um grafo dirigido, com uma fonte, s, um sumidouro, t, e dois vértices no meio, a e b. Cada aresta tem uma capacidade: o máximo que pode passar por ela.</p><p>[Apontar para a aresta ampliada.] O rótulo mostra o fluxo e a capacidade. Dois barra três quer dizer que passam 2 unidades numa aresta que comporta 3.</p><p>Um fluxo é válido se obedece a duas regras. Primeira: nenhuma aresta passa da capacidade. Segunda: em cada vértice do meio, o que entra é igual ao que sai. [Passador: a.] No a, entram 2 e saem 1 mais 1. [Passador: b.] No b, entram 1 mais 1 e saem 2. [Passador: aresta s→a.]</p><p>O valor do fluxo é o que sai de s: aqui, 3. E o problema do fluxo máximo é enviar o máximo possível de s até t.</p></aside>
   </div>
 
-  <div class="scene" id="cena-residual" data-time="75" data-title="Grafo residual">
+  <div class="scene quadro" id="cena-residual" data-time="75" data-title="Grafo residual" data-transicao="fade">
     <p class="kicker">Relembrando</p>
     <h2>Grafo residual</h2>
     <div class="split-rede text-first">
@@ -146,19 +153,19 @@
     <details class="study"><summary>Gargalo, aresta saturada e arestas antiparalelas</summary>
       <ul>
         <li>O <span class="term" data-term="gargalo">gargalo</span> é a menor capacidade residual do caminho: é quanto dá para enviar por ele.</li>
-        <li>Uma <span class="term" data-term="aresta saturada">aresta saturada</span> tem fluxo igual à capacidade. A ida some do residual; só a volta fica.</li>
+        <li>Uma <span class="term" data-term="aresta saturada">aresta saturada</span> tem fluxo igual à capacidade. A ida fica com capacidade 0 no residual (nos desenhos, tracejada e esmaecida); só a volta tem capacidade.</li>
         <li>Se a rede tiver arestas nos dois sentidos (u→v e v→u), cada uma gera seu próprio par de ida e volta. O simulador trata isso corretamente.</li>
       </ul>
       <p>Experimente com uma aresta só, mudando o fluxo:</p>
       <div data-widget="pair" data-cap="3" data-flow="2"></div>
     </details>
-    <aside class="notes"><p>Agora, o conceito mais importante para hoje: o grafo residual. [Apontar para a aresta ampliada e o seu par residual.] Cada aresta real gera duas arestas residuais. A de ida, em preto, diz quanto ainda cabe: capacidade menos fluxo. A de volta, em laranja e no sentido contrário, diz quanto dá para desfazer: é igual ao fluxo que já passa ali. Nesta aresta, que leva 2 de 3, ainda cabe 1 na ida, e dá para desfazer 2 na volta.</p><p>[Passador: destaca o par de s→a.] Fazendo isso para todas as arestas, a rede do slide anterior vira este grafo residual, com os vértices nos mesmos lugares. [Passador: caminho s→a→t.] Um caminho de s até t aqui dentro é um caminho aumentante: é por ele que Ford-Fulkerson manda fluxo.</p><p>Guardem a ideia da volta: ela é o que permite corrigir decisões, e vai aparecer de novo daqui a pouco.</p></aside>
+    <aside class="notes"><p>Agora, o conceito mais importante para hoje: o grafo residual. [Apontar para a aresta ampliada e o seu par residual.] Cada aresta real gera duas arestas residuais. A de ida, em preto, diz quanto ainda cabe: capacidade menos fluxo. A de volta, em laranja e no sentido contrário, diz quanto dá para desfazer: é igual ao fluxo que já passa ali. Nesta aresta, que leva 2 de 3, ainda cabe 1 na ida, e dá para desfazer 2 na volta.</p><p>[Apontar para o grafo residual à direita. Passador: destaca o par de s→a.] Fazendo isso para todas as arestas, a rede do slide anterior vira este grafo residual, com os vértices nos mesmos lugares. [Passador: caminho s→a→t.] Um caminho de s até t aqui dentro é um caminho aumentante: é por ele que Ford-Fulkerson manda fluxo.</p><p>Guardem a ideia da volta: ela é o que permite corrigir decisões, e vai aparecer de novo daqui a pouco.</p></aside>
   </div>
 </section>
 
 <!-- ===================== PARTE 1: FORD-FULKERSON ===================== -->
 <section id="ford-fulkerson" class="secao">
-  <div class="scene" id="cena-metodo" data-time="100" data-title="O método de Ford-Fulkerson">
+  <div class="scene" id="cena-metodo" data-time="90" data-title="O método de Ford-Fulkerson">
     <p class="kicker">Parte 1 · Revisão de Ford-Fulkerson</p>
     <h2>O método de Ford-Fulkerson</h2>
     <div class="metodo" data-widget="metodo" data-shown="0">
@@ -166,16 +173,16 @@
 <pre><code><b>FluxoMaximo</b>(rede, origem, destino):
     zerar o fluxo de todas as arestas
     <b>enquanto</b> existir caminho da origem ao destino no grafo residual:
-        caminho    ← <span class="crit-box">[ escolher um caminho aumentante ]</span>  <span class="crit-tag">← o critério</span>
-        quantidade ← menor capacidade residual ao longo do caminho
-        enviar quantidade pelo caminho   <span class="cm">// soma nas idas, subtrai nas voltas</span>
+        caminho ← <span class="crit-box">[ escolher um caminho aumentante ]</span>  <span class="crit-tag">← o critério</span>
+        gargalo ← menor capacidade residual ao longo do caminho
+        enviar gargalo pelo caminho   <span class="cm">// soma nas idas, subtrai nas voltas</span>
     <b>devolver</b> o fluxo</code></pre>
       </div>
-      <svg class="metodo-arrows" viewBox="0 0 900 60" aria-hidden="true">
+      <svg class="metodo-arrows" viewBox="0 0 900 60" preserveAspectRatio="none" aria-hidden="true">
         <defs><marker id="met-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6d28d9"/></marker></defs>
-        <path class="ar ar1" d="M430 4 L150 54" marker-end="url(#met-arrow)"/>
+        <path class="ar ar1" d="M400 4 L150 54" marker-end="url(#met-arrow)"/>
         <path class="ar ar2" d="M450 4 L450 54" marker-end="url(#met-arrow)"/>
-        <path class="ar ar3" d="M470 4 L750 54" marker-end="url(#met-arrow)"/>
+        <path class="ar ar3" d="M500 4 L750 54" marker-end="url(#met-arrow)"/>
       </svg>
       <div class="crit-cards">
         <div class="crit c1"><strong>DFS</strong><span>o primeiro que a busca encontrar</span><em>implementação mais comum</em></div>
@@ -192,21 +199,32 @@
         <li><b>DFS não é sinônimo de Ford-Fulkerson:</b> é só a implementação mais comum do método.</li>
       </ul>
     </details>
-    <aside class="notes"><p>Vocês já viram Ford-Fulkerson em aula. Aqui está ele em pseudocódigo. Começa com fluxo zero. Enquanto existir um caminho da origem ao destino no grafo residual: escolhe um caminho, calcula quanto dá para mandar por ele, que é a menor capacidade residual do caminho, e manda essa quantidade. Nas idas, isso soma; nas voltas, subtrai.</p><p>[Apontar para a caixa destacada.] Reparem nesta linha: “escolher um caminho aumentante”. Ford-Fulkerson não diz qual caminho escolher. Ele é um método: o critério de escolha fica em aberto. E, com capacidades inteiras, qualquer critério leva ao fluxo máximo.</p><p>[Passador: os três cartões, um por vez.] Cada critério transforma o método num algoritmo. Com DFS, pegamos o primeiro caminho que a busca encontrar: é a implementação mais comum. Com BFS, o caminho com menos arestas, pensando em velocidade: Edmonds-Karp, a parte 2. Com Bellman-Ford, o caminho mais barato, pensando em custo: o fluxo máximo de custo mínimo, a parte 3.</p></aside>
+    <aside class="notes"><p>Vocês já viram Ford-Fulkerson em aula. Aqui está ele em pseudocódigo. Começa com fluxo zero. Enquanto existir um caminho da origem ao destino no grafo residual: escolhe um caminho, calcula o gargalo, que é a menor capacidade residual do caminho, e manda o gargalo por ele. Nas idas, isso soma; nas voltas, subtrai.</p><p>[Apontar para a caixa destacada.] Reparem nesta linha: “escolher um caminho aumentante”. Ford-Fulkerson não diz qual caminho escolher. Ele é um método: o critério de escolha fica em aberto. E qualquer critério leva ao fluxo máximo.</p><p>[Passador: os três cartões, um por vez.] Cada critério transforma o método num algoritmo. Com DFS, pegamos o primeiro caminho que a busca encontrar: é a implementação mais comum, e muita gente chama essa versão de “Ford-Fulkerson”, mas o método em si deixa a escolha em aberto. Com BFS, pegamos o caminho com menos arestas, pensando em velocidade: isso é Edmonds-Karp, a parte 2. E com Bellman-Ford, pegamos o caminho mais barato, pensando em custo: isso é o fluxo máximo de custo mínimo, o tema principal, na parte 3.</p></aside>
   </div>
 
-  <div class="scene" id="cena-ff" data-time="105" data-title="Execução de Ford-Fulkerson">
+  <div class="scene" id="cena-ff" data-time="105" data-title="Ford-Fulkerson: iterações 1 a 3">
     <p class="kicker">Parte 1 · Revisão de Ford-Fulkerson</p>
-    <h2>Execução de Ford-Fulkerson</h2>
-    <p class="study study-intro"><b>Definição.</b> Ford-Fulkerson começa com fluxo zero e repete: acha um <span class="term" data-term="caminho aumentante">caminho aumentante</span> no grafo residual e envia por ele o <span class="term" data-term="gargalo">gargalo</span>. Para quando não há mais caminho de s a t no residual. <b>Exemplo abaixo:</b> monte os caminhos clicando nos vértices, ou use o roteiro.</p>
-    <div data-widget="w4"></div>
+    <h2>Ford-Fulkerson: iterações 1 a 3 <span class="etapa"></span></h2>
+    <p class="study study-intro"><b>Definição.</b> Ford-Fulkerson começa com fluxo zero e repete: acha um <span class="term" data-term="caminho aumentante">caminho aumentante</span> no grafo residual (<b>busca</b>) e envia por ele o <span class="term" data-term="gargalo">gargalo</span> (<b>aumento</b>). Para quando não há mais caminho de s a t no residual. <b>Exemplo abaixo:</b> rede e residual mudam juntos, passo a passo.</p>
+    <div data-widget="ff" data-inicio="0"></div>
+    <aside class="notes"><p>Vamos ver o método funcionando na nossa rede. À esquerda, a rede com fluxo e capacidade; à direita, o grafo residual. No começo, o fluxo é zero: no residual, todas as idas têm folga cheia e todas as voltas têm capacidade 0, por isso aparecem tracejadas.</p><p>[Passador: iteração 1, busca.] Iteração 1. A busca acha s, a, b, t no residual. As capacidades residuais são 3, 2 e 3; o gargalo é 2.</p><p>[Passador: iteração 1, aumento.] Mandamos 2 unidades. Na rede, cada aresta do caminho ganha 2. No residual, cada ida perde 2 e a volta correspondente ganha 2. A aresta de a para b encheu.</p><p>[Passador: iteração 2, busca.] Iteração 2: s, a, t, com capacidades 1 e 3. Gargalo 1.</p><p>[Passador: iteração 2, aumento.] Fluxo 3. Agora a aresta de s para a também encheu.</p><p>[Passador: iteração 3, busca.] Iteração 3: s, b, t, com capacidades 2 e 1. Gargalo 1.</p><p>[Passador: iteração 3, aumento.] Fluxo 4. Reparem que, até aqui, nenhuma volta foi usada.</p></aside>
+  </div>
+
+  <div class="scene" id="cena-ff-volta" data-time="90" data-title="Ford-Fulkerson: a volta destrava">
+    <p class="kicker">Parte 1 · Revisão de Ford-Fulkerson</p>
+    <h2>Ford-Fulkerson: a volta destrava <span class="etapa"></span></h2>
+    <div data-widget="ff" data-inicio="4"></div>
+    <details class="study"><summary>Experimente: monte os caminhos você mesmo</summary>
+      <p>Clique em s e depois nos vértices do caminho até t. Sem as arestas de volta, o fluxo trava em 4; ligue as voltas para chegar a 5.</p>
+      <div data-widget="w4"></div>
+    </details>
     <details class="study"><summary>O que aconteceu</summary>
       <p>Sem usar voltas, os caminhos s→a→b→t (2), s→a→t (1) e s→b→t (1) levam o fluxo a 4 e travam: s→a, a→b e b→t ficam cheias. Mas o máximo é 5.</p>
       <p>No grafo residual existe o caminho s→b→a→t, que usa a <b>volta b→a</b>. Na prática, uma unidade que ia de a para b passa a ir direto para t, e b passa a recebê-la direto de s. Ninguém mandou nada “para trás”: o fluxo foi reorganizado.</p>
       <p>No fim, as duas arestas que saem de s estão cheias. Elas formam uma barreira (o corte mínimo, de capacidade 5) entre s e t.</p>
-      <p class="callout fix">A sequência acima foi escolhida à mão, como no slide 7. Uma DFS que percorre as arestas na ordem de entrada faz outra coisa: s→a→b→t (2), s→a→t (1) e já usa a volta em s→b→a→t (2). O resultado é o mesmo fluxo 5. Veja no simulador com “Ford-Fulkerson (DFS)”.</p>
+      <p class="callout fix">A sequência acima foi escolhida à mão. Uma DFS que percorre as arestas na ordem de entrada faz outra coisa: s→a→b→t (2), s→a→t (1) e já usa a volta em s→b→a→t (2). O resultado é o mesmo fluxo 5. Veja no simulador com “Ford-Fulkerson (DFS)”.</p>
     </details>
-    <aside class="notes"><p>[Passador: 3 caminhos.] 2 por s,a,b,t; 1 por s,a,t; 1 por s,b,t. Total 4. Travou: as arestas vermelhas estão cheias. [Passador: liga as voltas.] No residual existe s,b,a,t usando a volta b→a. [Passador.] Fluxo 5. Uma unidade que ia de a para b foi redirecionada para t. Guardem essa volta: ela volta na parte do custo.</p></aside>
+    <aside class="notes"><p>[Passador: sem voltas.] Se a gente procurasse caminhos só na rede original, pararia aqui. As arestas em vermelho estão cheias: de s para a não passa mais nada, e de b só dá para sair para t, que também está cheia. Mas o máximo é 5.</p><p>[Passador: iteração 4, busca.] Só que no residual ainda existe um caminho: s, b, depois a volta de b para a, depois a, t. Capacidades 1, 2 e 2; gargalo 1. Na rede, a aresta de a para b fica laranja e tracejada, porque o fluxo dela vai diminuir.</p><p>[Passador: iteração 4, aumento.] Mandamos 1 unidade. A aresta de a para b cai de 2 para 1, e essa unidade passa a seguir de a para t. O b, que perdeu essa unidade, passa a recebê-la direto de s. Ninguém mandou nada para trás de verdade; o fluxo foi reorganizado. Fluxo 5.</p><p>[Passador: fim.] E agora a busca a partir de s não sai do lugar: as duas arestas que saem de s estão cheias. Elas formam uma barreira, e nada mais passa. Guardem essa volta de b para a: ela vai voltar na parte 3.</p></aside>
   </div>
 </section>
 
@@ -217,7 +235,7 @@
     <h2>Por que a escolha importa</h2>
     <p class="study study-intro"><b>Definição.</b> Qualquer critério de escolha leva ao fluxo máximo, mas o <b>número de iterações</b> depende do critério. Com uma escolha ruim, cada iteração pode enviar só 1 unidade, e o tempo passa a depender dos valores das capacidades. <b>Exemplo abaixo:</b> a rede 1000/1, com uma busca azarada contra a BFS.</p>
     <div data-widget="w5"></div>
-    <aside class="notes"><p>Se qualquer escolha de caminho leva ao fluxo máximo, por que a gente se importaria com qual escolher? Por causa do tempo. Olhem esta rede: quatro arestas de capacidade mil e uma aresta no meio, de x para y, com capacidade 1. O fluxo máximo é 2000, e dá para chegar lá em duas iterações: mil por cima, mil por baixo.</p><p>[Passador.] Uma busca azarada escolhe s, x, y, t, pela aresta do meio. Gargalo 1. [Passador.] Na próxima, s, y, x, t, usando a volta para desfazer. Gargalo 1 de novo. [Passador: roda tudo.] Alternando assim, 2000 iterações. O resultado está certo, mas o tempo depende dos valores das capacidades. Com um bilhão, dois bilhões de iterações.</p></aside>
+    <aside class="notes"><p>Se qualquer escolha de caminho leva ao fluxo máximo, por que a gente se importaria com qual escolher? Por causa do tempo.</p><p>Olhem esta rede: quatro arestas de capacidade mil e uma aresta no meio, de x para y, com capacidade 1. O fluxo máximo é 2000, e dá para chegar lá em duas iterações: mil por cima, mil por baixo.</p><p>[Passador.] Mas imaginem uma busca azarada. Ela escolhe s, x, y, t, passando pela aresta do meio. O gargalo é 1.</p><p>[Passador.] Na próxima, escolhe s, y, x, t, usando a volta para desfazer aquela unidade do meio. Gargalo 1 de novo.</p><p>[Passador: roda tudo.] Se ela continuar alternando assim, são 2000 iterações, cada uma mandando só uma unidade. O resultado final está certo, mas o tempo depende dos valores das capacidades. Se fossem um bilhão, seriam dois bilhões de iterações.</p></aside>
   </div>
 
   <div class="scene" id="cena-ek" data-time="60" data-title="Edmonds-Karp">
@@ -228,9 +246,9 @@
 <pre><code><b>FluxoMaximo</b>(rede, origem, destino):
     zerar o fluxo de todas as arestas
     <b>enquanto</b> existir caminho da origem ao destino no grafo residual:
-        caminho    ← <span class="crit-box ek-box">[ o caminho com menos arestas (BFS) ]</span>  <span class="crit-tag">Edmonds-Karp</span>
-        quantidade ← menor capacidade residual ao longo do caminho
-        enviar quantidade pelo caminho   <span class="cm">// soma nas idas, subtrai nas voltas</span>
+        caminho ← <span class="crit-box ek-box">[ o caminho com menos arestas (BFS) ]</span>  <span class="crit-tag">Edmonds-Karp</span>
+        gargalo ← menor capacidade residual ao longo do caminho
+        enviar gargalo pelo caminho   <span class="cm">// soma nas idas, subtrai nas voltas</span>
     <b>devolver</b> o fluxo</code></pre>
       </div>
       <div class="ek-bottom">
@@ -249,30 +267,48 @@
         <li><b>Edmonds-Karp ignora custos.</b> Na rede de exemplo, a BFS escolhe s→a→t (3 unidades) e s→b→t (2): fluxo 5 com custo <b>28</b>, não 25. Rápido não é barato.</li>
       </ul>
     </details>
-    <aside class="notes"><p>O primeiro critério resolve esse problema: escolha sempre o caminho com menos arestas. E o jeito natural de achar esse caminho é BFS. Na rede anterior, a BFS encontra primeiro os caminhos de duas arestas, por cima e por baixo. Resultado: duas iterações. E isso não é sorte: o número de iterações depende só do tamanho do grafo. A complexidade fica O(V · E²). O ponto principal: Edmonds-Karp não é um método diferente de Ford-Fulkerson. É Ford-Fulkerson com o critério “menos arestas”, achado por BFS.</p></aside>
+    <aside class="notes"><p>O primeiro critério resolve esse problema. Ele diz: escolha sempre o caminho com menos arestas. E o jeito natural de achar esse caminho é BFS.</p><p>[Passador: as duas iterações.] Na rede anterior, a BFS encontra primeiro os caminhos de duas arestas, por cima e por baixo, antes de considerar o caminho de três que passa pelo meio. Resultado: duas iterações.</p><p>E isso não é sorte desse exemplo. Com esse critério, dá para provar que o número de iterações depende só do tamanho do grafo, e não dos valores das capacidades. A complexidade fica O(V · E²).</p><p>O ponto principal: Edmonds-Karp não é um método diferente de Ford-Fulkerson. É Ford-Fulkerson com o critério “menos arestas”, achado por BFS.</p></aside>
   </div>
 </section>
 
 <!-- ===================== PARTE 3: CUSTO ===================== -->
 <section id="custo-minimo" class="secao">
-  <div class="scene def-first" id="cena-pedagio" data-time="60" data-title="Um novo critério: pedágio">
+  <div class="scene" id="cena-estradas" data-time="45" data-title="Estradas com pedágio (introduzindo custo)">
     <p class="kicker">Parte 3 · O critério pensando em custo</p>
-    <h2>Um novo critério: pedágio</h2>
-    <div data-widget="pedagio"></div>
-    <div class="pedagio-text study-def">
-      <p>As duas entregam <b>5 unidades</b>, mas a <b class="hl-b">B é mais barata</b>.</p>
-      <p>Ford-Fulkerson ignora custos e pode devolver qualquer uma. Por exemplo, esta ordem de caminhos leva direto à solução A:</p>
-      <p class="path-order"><b>s → a → t</b> <i>depois</i> <b>s → b → t</b></p>
+    <h2>Estradas com pedágio (introduzindo custo)</h2>
+    <div class="estradas">
+      <div class="estradas-text">
+        <p class="def">Uma transportadora leva mercadorias do depósito até a cidade, por estradas.</p>
+        <table class="trad">
+          <thead><tr><th></th><th>No grafo</th><th>Na transportadora</th></tr></thead>
+          <tbody>
+            <tr><td><span class="ico-cell dep" data-icone="deposito"></span></td><td>vértice <b class="node-chip">s</b></td><td><b>depósito</b></td></tr>
+            <tr><td><span class="ico-cell" data-icone="cidade"></span></td><td>vértice <b class="node-chip">t</b></td><td><b>cidade</b></td></tr>
+            <tr><td><span class="ico-cell" data-icone="estrada"></span></td><td>aresta</td><td><b>estrada</b></td></tr>
+            <tr><td><span class="ico-cell" data-icone="caminhao"></span></td><td>capacidade <code>3</code></td><td><b>caminhões por dia</b></td></tr>
+            <tr><td><span class="ico-cell cost" data-icone="pedagio"></span></td><td>custo <code class="cost">[1]</code></td><td><b>pedágio por caminhão</b></td></tr>
+          </tbody>
+        </table>
+        <div class="antes-agora">
+          <p><b class="antes">Antes:</b> quantos caminhões chegam?</p>
+          <p><b class="agora">Agora:</b> como fazer chegar esses caminhões gastando o mínimo em pedágio?</p>
+        </div>
+      </div>
+      <div class="estradas-net">
+        <figure class="panel"><figcaption>Rede <small>capacidade <span class="cost-txt">[custo]</span></small></figcaption><div data-widget="estradas"></div></figure>
+        <div class="caminhoes">
+          <span class="trucks"><span data-icone="caminhao"></span><span data-icone="caminhao"></span><span data-icone="caminhao"></span><span data-icone="caminhao"></span><span data-icone="caminhao"></span></span>
+          <p>No máximo <b>5 caminhões</b> por dia chegam à cidade.</p>
+        </div>
+        <p class="estradas-foot">Cada caminhão paga o pedágio de cada estrada por onde passa.</p>
+      </div>
     </div>
-    <details class="study"><summary>A conta do custo de cada solução</summary>
-      <div data-widget="w1"></div>
-    </details>
-    <aside class="notes"><p>Agora vamos mudar a pergunta. Voltamos para a nossa rede, mas cada aresta passou a cobrar um pedágio: um custo por unidade, entre colchetes. [Passador: solução B.] Duas soluções de fluxo máximo. As duas entregam 5 unidades. Mas a A custa 28 e a B custa 25. A diferença está em uma unidade que, na B, vai de a para b e depois para t, em vez de ir pela aresta cara de a para t, que custa 5.</p><p>Ford-Fulkerson ignora os custos. Se ele mandar primeiro por s, a, t e depois por s, b, t, cai direto na solução de 28. Edmonds-Karp, por exemplo, faz exatamente isso. Então precisamos de um critério novo para escolher o caminho.</p></aside>
+    <aside class="notes"><p>Agora vamos mudar a pergunta. Pensem numa transportadora que leva mercadorias do depósito, s, até a cidade, t. Cada estrada comporta um número limitado de caminhões por dia: é a capacidade. E cada estrada cobra um pedágio por caminhão: é o custo, que aparece entre colchetes.</p><p>[Apontar para a rede.] Nesta rede, chegam no máximo 5 caminhões por dia. Até aqui, a pergunta era quantos caminhões chegam. Agora a pergunta é outra: como fazer chegar esses caminhões gastando o mínimo em pedágio?</p></aside>
   </div>
 
-  <div class="scene" id="cena-problema" data-time="45" data-title="O problema">
+  <div class="scene quadro" id="cena-problema" data-time="45" data-title="Fluxo em redes com custos">
     <p class="kicker">Parte 3 · O critério pensando em custo</p>
-    <h2>O problema</h2>
+    <h2>Fluxo em redes com custos</h2>
     <div class="split-rede text-first">
       <div class="split-text">
         <p class="def">Agora cada aresta tem também um <b>custo por unidade</b> p(u, v).</p>
@@ -289,10 +325,10 @@
       <p>Minimizar Σ p(u, v) · f(u, v) sujeito a 0 ≤ f(u, v) ≤ c(u, v), conservação em todo v ∉ {s, t} e |f| = d (com d = valor do fluxo máximo, ou a demanda dada).</p>
       <p>Com capacidades e demandas inteiras, existe solução ótima inteira — e os algoritmos de caminhos aumentantes a encontram, porque só somam e subtraem inteiros.</p>
     </details>
-    <aside class="notes"><p>Formalizando: cada aresta tem um custo por unidade. O custo de um fluxo é a soma, em todas as arestas, do fluxo vezes o custo. [Apontar para a tabela.] Na nossa rede, com o mesmo fluxo de valor 3 do início, isso dá 2 mais 4 mais 1 mais 5 mais 2, igual a 14.</p><p>O problema é: entre todos os fluxos máximos, encontrar o de menor custo. Uma variante comum é enviar exatamente uma quantidade d. O algoritmo resolve as duas versões; para a segunda, basta parar quando chegar a d.</p></aside>
+    <aside class="notes"><p>Formalizando o pedágio: cada aresta tem um custo por unidade. O custo de um fluxo é a soma, em todas as arestas, do fluxo vezes o custo.</p><p>[Apontar para a tabela. Passador: destaca a→t.] Na nossa rede, com o mesmo fluxo de valor 3 do início, isso dá 2 mais 4 mais 1 mais 5 mais 2, igual a 14.</p><p>O problema é: entre todos os fluxos máximos, encontrar o de menor custo.</p><p>Uma variante comum é enviar exatamente uma quantidade d, e não necessariamente o máximo. O algoritmo que vamos ver resolve as duas versões; para a segunda, basta parar quando chegar a d.</p></aside>
   </div>
 
-  <div class="scene" id="cena-residual-custo" data-time="60" data-title="Grafo residual com custos">
+  <div class="scene quadro" id="cena-residual-custo" data-time="60" data-title="Grafo residual com custos" data-transicao="fade">
     <p class="kicker">Parte 3 · O critério pensando em custo</p>
     <h2>Grafo residual com custos</h2>
     <div class="split-rede text-first">
@@ -306,7 +342,22 @@
       </div>
       <div class="split-graph" data-widget="resnet" data-cost="yes"></div>
     </div>
-    <aside class="notes"><p>Para levar custos em conta, o grafo residual precisa saber quanto custa cada movimento. A ida é fácil: mandar mais uma unidade custa p. A volta é o ponto interessante: desfazer uma unidade devolve o que tinha sido pago. Então a volta tem custo menos p.</p><p>[Apontar para a aresta ampliada.] Nesta aresta, que leva 2 de 3 com custo 5: a ida tem capacidade 1 e custo 5; a volta tem capacidade 2 e custo menos 5. [Passador: destaca a→t; depois todas as voltas.] E este é o residual com custos do mesmo fluxo do slide anterior. Toda volta tem custo negativo, mesmo que a rede original não tenha nenhum. Isso vai pesar na escolha do algoritmo de busca.</p></aside>
+    <aside class="notes"><p>Para levar custos em conta, o grafo residual precisa saber quanto custa cada movimento.</p><p>A ida é fácil: mandar mais uma unidade custa p, o custo da aresta.</p><p>A volta é o ponto interessante. Usar a volta significa desfazer uma unidade que já estava passando. E desfazer devolve o que tinha sido pago. Então a volta tem custo menos p.</p><p>[Apontar para a aresta ampliada.] Nesta aresta, que leva 2 de 3 com custo 5: a ida tem capacidade 1 e custo 5; a volta tem capacidade 2 e custo menos 5.</p><p>[Apontar para o grafo residual à direita. Passador: destaca a→t; depois todas as voltas.] E este é o residual com custos do mesmo fluxo do slide anterior. Reparem: toda volta tem custo negativo, mesmo que a rede original não tenha nenhum. Isso vai pesar na escolha do algoritmo de busca.</p></aside>
+  </div>
+
+  <div class="scene" id="cena-pedagio" data-time="45" data-title="Mesmo fluxo, pedágios diferentes">
+    <p class="kicker">Parte 3 · O critério pensando em custo</p>
+    <h2>Mesmo fluxo, pedágios diferentes</h2>
+    <div data-widget="pedagio"></div>
+    <div class="pedagio-text">
+      <p>As duas entregam <b>5 caminhões</b>, mas a <b class="hl-b">B paga menos pedágio</b>.</p>
+      <p>Ford-Fulkerson ignora custos e pode devolver qualquer uma. Por exemplo, esta ordem de caminhos leva direto à solução A:</p>
+      <p class="path-order"><b>s → a → t</b> <i>depois</i> <b>s → b → t</b></p>
+    </div>
+    <details class="study"><summary>A conta do custo de cada solução</summary>
+      <div data-widget="w1"></div>
+    </details>
+    <aside class="notes"><p>Será que Ford-Fulkerson já resolve isso?</p><p>[Apontar para as duas soluções.] Aqui estão duas soluções de fluxo máximo para a transportadora. As duas entregam 5 caminhões. Mas a da esquerda paga 28 de pedágio e a da direita paga 25. [Passador: destaca a diferença.] A diferença está em uma unidade que, na direita, vai de a para b e depois para t, em vez de ir pela aresta cara de a para t, que custa 5.</p><p>Ford-Fulkerson ignora os custos. Dependendo da ordem dos caminhos, ele pode devolver qualquer uma das duas. Por exemplo, se ele mandar primeiro por s, a, t e depois por s, b, t, cai direto na solução de 28. Então precisamos de um critério novo para escolher o caminho.</p></aside>
   </div>
 
   <div class="scene" id="cena-criterio-custo" data-time="45" data-title="O critério “o caminho mais barato”">
@@ -317,9 +368,9 @@
 <pre><code><b>FluxoMaximoCustoMinimo</b>(rede, origem, destino):
     zerar o fluxo de todas as arestas
     <b>enquanto</b> existir caminho da origem ao destino no grafo residual:
-        caminho    ← <span class="crit-box ek-box">[ o caminho mais barato (Bellman-Ford) ]</span>  <span class="crit-tag">custo mínimo</span>
-        quantidade ← menor capacidade residual ao longo do caminho
-        enviar quantidade pelo caminho
+        caminho ← <span class="crit-box ek-box">[ o caminho mais barato (Bellman-Ford) ]</span>  <span class="crit-tag">custo mínimo</span>
+        gargalo ← menor capacidade residual ao longo do caminho
+        enviar gargalo pelo caminho   <span class="cm">// soma nas idas, subtrai nas voltas</span>
     <b>devolver</b> o fluxo</code></pre>
       </div>
       <div class="cc-cards">
@@ -331,17 +382,22 @@
     <details class="study"><summary>O nome clássico</summary>
       <p>Esse algoritmo é conhecido como <b><span class="term" data-term="Successive Shortest Path">Successive Shortest Path</span></b> (caminhos mínimos sucessivos): a cada iteração, envia fluxo pelo caminho mínimo, em custo, do grafo residual.</p>
     </details>
-    <aside class="notes"><p>E agora o segundo critério: escolha sempre o caminho mais barato. O custo de um caminho é a soma dos custos residuais das suas arestas, e as voltas entram como desconto. [Apontar para a caixa.] É exatamente o mesmo método do slide 5. A única linha diferente é a da caixa.</p></aside>
+    <aside class="notes"><p>E agora o segundo critério. Ele diz: escolha sempre o caminho mais barato. O custo de um caminho é a soma dos custos residuais das suas arestas, e as voltas entram como desconto.</p><p>[Apontar para a caixa.] Olhem o pseudocódigo: é exatamente o mesmo método do slide 5. A única linha diferente é a da caixa. O resto, calcular o gargalo e mandar o fluxo, continua igual.</p></aside>
   </div>
 </section>
 
 <!-- ===================== EXECUÇÃO (SIMULADOR) ===================== -->
 <section id="simulador" class="secao">
-  <div class="scene" id="cena-simulador" data-time="240" data-title="Execução: iterações 1 a 4">
+  <div class="scene" id="cena-simulador" data-time="240" data-title="Custo mínimo: iterações 1 a 4">
     <p class="kicker">Parte 3 · Execução</p>
-    <h2>Execução: iterações 1 a 4</h2>
+    <h2>Custo mínimo: iterações 1 a 4</h2>
     <p class="study">O simulador executa os algoritmos de verdade sobre a rede atual. Cada iteração tem quatro passos: <b>buscar</b> (distâncias do Bellman-Ford em roxo sobre os vértices), <b>escolher</b> o caminho, achar o <b>gargalo</b> e <b>enviar</b>. Use <kbd>←</kbd> <kbd>→</kbd> com o simulador em foco. Troque o exemplo, edite a rede ou compare os algoritmos.</p>
-    <div data-simulator></div>
+    <div data-simulator>
+      <div class="sim-fim">
+        <p><b>O custo por unidade só cresce:</b> <span class="mono">3, 5, 6, 8</span>. As rotas baratas são usadas primeiro.</p>
+        <p><b>Cada linha já é ótima:</b> enviar 4 unidades custa no mínimo <b class="good-word">17</b>.</p>
+      </div>
+    </div>
     <details class="study"><summary>Como ler a execução na rede do losango</summary>
       <div class="table-wrap"><table>
         <thead><tr><th>Iteração</th><th>Caminho mais barato</th><th>Custo por unidade</th><th>Gargalo</th><th>Fluxo</th><th>Custo acumulado</th></tr></thead>
@@ -355,11 +411,12 @@
       <ul>
         <li>Depois da iteração 3, o estado é o mesmo em que a tentativa sem voltas travou (fluxo 4).</li>
         <li>A iteração 4 usa a <b>volta b→a</b>, de custo −1: desfaz uma unidade de a→b (recuperando 1 de custo) e a manda por a→t. Ao mesmo tempo, b passa a receber essa unidade direto de s.</li>
+        <li>Antes da iteração 4, as distâncias do Bellman-Ford são s 0, b 4, a 3 e t 8: <b>a</b> fica mais perto que <b>b</b> por causa da volta negativa.</li>
         <li>O custo por unidade só cresce (3, 5, 6, 8): as rotas baratas são usadas primeiro.</li>
         <li>Cada linha já é ótima para aquela quantidade: mandar 4 unidades custa no mínimo 17.</li>
       </ul>
     </details>
-    <aside class="notes"><p>À esquerda, a rede; abaixo, o residual. Iteração 1: o mais barato é pelo meio, s,a,b,t, custo 3, gargalo 2 (a→b). Iteração 2: a→b encheu; s,b,t custo 5, cabe 1. Iteração 3: b→t encheu; sobra s,a,t, custo 6. Fluxo 4, custo 17 — o ponto em que a tentativa ingênua travou.</p><p>Iteração 4: a volta b→a. s,b,a,t: 4 − 1 + 5 = 8. Distâncias: s 0, b 4, a 3 (menor que b, por causa da volta), t 8. Fluxo 5, custo 25.</p><p>[Abrir “Comparar os algoritmos”.] DFS: 28. Edmonds-Karp: 28. Custo mínimo: 25.</p></aside>
+    <aside class="notes"><p>Vamos rodar na nossa rede. À esquerda, a rede com fluxo, capacidade e custo; à direita, o grafo residual com capacidade e custo. Cada iteração tem quatro passos no passador: busca (as distâncias do Bellman-Ford aparecem sobre os vértices), escolha do caminho, gargalo e envio. A tabela embaixo vai sendo preenchida.</p><p>[Iteração 1.] O caminho mais barato é s, a, b, t, pelo meio, porque cada uma dessas arestas custa só 1. Custo por unidade: 3. O gargalo é 2, por causa da aresta de a para b. Mandamos 2 unidades, com custo 6.</p><p>[Iteração 2.] A aresta de a para b encheu, então a rota pelo meio fechou. O mais barato agora é s, b, t: custo 4 mais 1, igual a 5. Cabe 1 unidade, porque b para t já tinha 2 de 3. Fluxo 3, custo acumulado 11.</p><p>[Iteração 3.] Agora b para t encheu. Sobra s, a, t, que é cara por causa da aresta de a para t: custo 6 por unidade. Mandamos 1. Fluxo 4, custo 17. Reparem onde estamos: fluxo 4, com as mesmas arestas cheias do slide 7. É exatamente o ponto em que a tentativa ingênua travou na parte 1.</p><p>[Iteração 4.] E a saída é a mesma de antes: a volta de b para a. Distâncias: s 0, b 4, e a 3, menor que b, por causa da volta de custo menos 1; t 8. O caminho mais barato agora é s, b, a, t: 4, menos 1 da volta, mais 5, que dá 8. O gargalo é 1.</p><p>O que isso significa? A gente desfaz uma unidade que ia de a para b, recupera o 1 que tinha pago por ela, e manda essa unidade por a para t. Ao mesmo tempo, b passa a receber a unidade direto de s. Fluxo 5, custo total 25, que é a solução mais barata do slide 13.</p><p>[Fim: tabela-resumo.] Olhando a tabela, duas coisas chamam atenção. Primeiro: o custo por unidade só cresce, 3, 5, 6, 8. O algoritmo usa primeiro as rotas baratas. Segundo: cada linha já é uma resposta ótima. Se alguém pedir para mandar só 4 unidades da forma mais barata, a resposta é 17. Por isso o mesmo algoritmo resolve a versão com demanda: é só parar no momento certo.</p><p>[Opcional: “Comparar os algoritmos”.] DFS: 28. Edmonds-Karp: 28. Custo mínimo: 25.</p></aside>
   </div>
 </section>
 
@@ -368,15 +425,14 @@
   <div class="scene" id="cena-busca" data-time="90" data-title="Como achar o caminho mais barato">
     <p class="kicker">Parte 3 · O critério pensando em custo</p>
     <h2>Como achar o caminho mais barato</h2>
-    <div class="cols">
-      <ul>
-        <li><b>BFS não serve:</b> acha o caminho com menos arestas e ignora os custos.</li>
-        <li><b>Dijkstra puro não serve:</b> com custos negativos, ele pode fixar a distância de um vértice cedo demais.</li>
-        <li><b><span class="term" data-term="Bellman-Ford">Bellman-Ford</span> serve:</b> em cada rodada, testa todas as arestas; com V − 1 rodadas, as distâncias estão certas mesmo com custos negativos (desde que não haja ciclo negativo).</li>
-      </ul>
-      <p class="callout fix"><b>Correção em relação ao slide 16:</b> na rede do losango, Dijkstra <em>não</em> erraria — antes da iteração 4, <b>a</b> só é alcançável passando por <b>b</b>. O exemplo abaixo é um caso em que ele realmente erra.</p>
+    <div class="busca-cards">
+      <div class="bc no"><b>BFS</b> <span class="veredito">não serve</span><p>Ignora os custos.</p></div>
+      <div class="bc no"><b>Dijkstra</b> <span class="veredito">não serve</span><p>Pode fixar a distância de um vértice cedo demais quando há custos negativos.</p></div>
+      <div class="bc yes"><b><span class="term" data-term="Bellman-Ford">Bellman-Ford</span></b> <span class="veredito">serve</span><p>Testa todas as arestas em cada rodada; com V − 1 rodadas, as distâncias ficam certas.</p></div>
     </div>
+    <p class="busca-nota">Um grafo pequeno com uma aresta negativa, como as voltas do residual:</p>
     <div data-widget="w7"></div>
+    <p class="callout fix study"><b>Sobre a rede do losango:</b> nela, Dijkstra <em>não</em> erraria — antes da iteração 4, <b>a</b> só é alcançável passando por <b>b</b>, então Dijkstra fixa b (4) antes de a (3). O exemplo acima é um caso em que ele realmente erra.</p>
     <details class="study"><summary>Dijkstra com potenciais: o que se usa na prática</summary>
       <p>Dá para usar Dijkstra se transformarmos os custos. Guarde um <span class="term" data-term="potencial">potencial</span> π(v) em cada vértice (por exemplo, a distância de s a v na iteração anterior) e use o <span class="term" data-term="custo reduzido">custo reduzido</span> p'(u, v) = p(u, v) + π(u) − π(v).</p>
       <ul>
@@ -387,7 +443,7 @@
       <p>No simulador (Modo Estudo), escolha “Custo mínimo (Dijkstra + potenciais)”: o resultado é o mesmo do Bellman-Ford.</p>
       <p><b>Complexidade do SSP.</b> Com capacidades inteiras, cada iteração envia pelo menos 1 unidade: no máximo F iterações (F = valor do fluxo). Com Bellman-Ford, O(F · V · E); com Dijkstra e potenciais, O(F · E log V). Os dois são pseudo-polinomiais: escolher o mais barato não é escolher o mais curto, e o limite de Edmonds-Karp deixa de valer. Algoritmos polinomiais usam escala de capacidades ou de custos (Edmonds e Karp, 1972; Goldberg e Tarjan; Orlin) — ver a linha do tempo.</p>
     </details>
-    <aside class="notes"><p>BFS ignora custos. Dijkstra não funciona com custos negativos: fixa um vértice cedo demais. [Passador: 4 passos.] Dijkstra fixa a com 2, t com 3; só depois vê b→a, que baixaria a para 1. Erra: t = 3, o certo é 2. Bellman-Ford acerta. Atenção: no nosso losango Dijkstra até acertaria; este é o exemplo em que ele erra.</p></aside>
+    <aside class="notes"><p>Falta uma peça: como achar o caminho mais barato em cada iteração?</p><p>BFS não serve: ela acha o caminho com menos arestas e ignora os custos.</p><p>Dijkstra é o que vem à cabeça para caminho mais barato, mas ele não funciona corretamente com custos negativos. Ele considera a distância de um vértice definitiva cedo demais, e uma aresta negativa descoberta depois pode baixar essa distância. E o nosso residual tem custos negativos em todas as voltas.</p><p>[Passador: 4 passos.] Neste grafo pequeno, Dijkstra fixa a com 2 e t com 3; só depois vê a aresta de b para a, de custo menos 4, que baixaria a para 1. Ele erra: diz 3 para t, e o certo é 2. Bellman-Ford acerta.</p><p>A ideia do Bellman-Ford é simples: em cada rodada, para cada aresta, perguntar se chegar ao destino dela passando por ali sai mais barato do que o melhor caminho conhecido até agora. Se sair, atualiza. Depois de V menos 1 rodadas, as distâncias estão todas corretas.</p><p>No nosso losango, antes da iteração 4, as distâncias eram s 0, b 4, a 3 e t 8: o a ficou mais perto que o b por causa da volta negativa, como vimos no simulador.</p></aside>
   </div>
 </section>
 
@@ -397,7 +453,7 @@
     <p class="kicker">Parte 3 · Por que confiar no resultado</p>
     <h2>Por que o resultado é ótimo</h2>
     <div data-widget="w8"></div>
-    <p class="study-def">Um fluxo é o mais barato possível (para o seu valor) <b>exatamente quando</b> o residual não tem <span class="term" data-term="ciclo negativo">ciclo de custo negativo</span>. O algoritmo, por sempre usar o caminho mais barato, nunca deixa um desses para trás.</p>
+    <p class="study-def otimo-def">Um fluxo é o mais barato possível (para o seu valor) <b>exatamente quando</b> o residual não tem <span class="term" data-term="ciclo negativo">ciclo de custo negativo</span>. Como sempre usa o caminho mais barato, o algoritmo nunca deixa um desses para trás.</p>
     <details class="study"><summary>A intuição da prova e uma ressalva</summary>
       <ul>
         <li>Se existe ciclo negativo, empurrar fluxo por ele mantém a conservação e o valor do fluxo e baixa o custo: o fluxo não era ótimo.</li>
@@ -406,7 +462,7 @@
         <li>O algoritmo de <b>cancelamento de ciclos</b> (Klein, 1967) usa a mesma ideia ao contrário: parte de um fluxo máximo qualquer e cancela ciclos negativos até não restar nenhum.</li>
       </ul>
     </details>
-    <aside class="notes"><p>[Passador: mostrar ciclo.] Na solução de 28 existe um ciclo: a→b custo 1, b→t custo 1, e a volta t→a que desfaz a aresta cara, −5. Soma −3. [Passador: empurrar.] De 28 para 25. Um fluxo é o mais barato exatamente quando não há ciclo negativo no residual.</p></aside>
+    <aside class="notes"><p>Por último, por que dá para confiar que o resultado é o mais barato possível? Sem prova formal, só a intuição.</p><p>Pensem num ciclo no grafo residual cuja soma de custos é negativa. Empurrar fluxo em volta dele reorganiza o fluxo sem mudar o total entregue, e ainda baixa o custo. Ou seja, um ciclo negativo é uma economia que ficou esquecida.</p><p>[Passador: mostrar o ciclo.] Na solução de 28 existe um ciclo assim: de a para b, custo 1; de b para t, custo 1; e a volta de t para a, que desfaz fluxo da aresta cara e custa menos 5. Soma: menos 3. [Passador: empurrar.] Empurrando uma unidade por esse ciclo, saímos de 28 para 25.</p><p>O fato importante é que um fluxo é o mais barato possível exatamente quando não tem nenhum ciclo negativo no residual. E o algoritmo, por sempre escolher o caminho mais barato, nunca deixa um ciclo desses para trás.</p></aside>
   </div>
 </section>
 
@@ -414,11 +470,11 @@
 <section id="sintese" class="secao">
   <div class="scene" id="cena-sintese" data-time="60" data-title="Síntese: um método, três critérios">
     <p class="kicker">Fechamento</p>
-    <h2>Síntese: um método, três critérios</h2>
+    <h2>Síntese: um método, três critérios <span class="obrigado pres-only">Obrigado. Perguntas?</span></h2>
     <div class="synth-top">
       <p><b>Método: Ford-Fulkerson.</b> Repete “escolher um caminho aumentante e enviar fluxo por ele”.</p>
 <pre class="pseudo mini-pseudo"><code><b>enquanto</b> existir caminho no grafo residual:
-    caminho ← <span class="gap">[ escolher um caminho aumentante ]</span>
+    caminho ← <span class="crit-box">[ escolher um caminho aumentante ]</span>
     enviar fluxo pelo caminho</code></pre>
     </div>
     <div class="synth">
@@ -426,8 +482,7 @@
       <div><h3>BFS</h3><p class="muted">Edmonds-Karp</p><dl><dt>Escolhe</dt><dd>o com menos arestas</dd><dt>Garante</dt><dd>fluxo máximo, rápido mesmo com capacidades grandes</dd></dl></div>
       <div class="main"><h3>Bellman-Ford</h3><p class="muted">custo mínimo</p><dl><dt>Escolhe</dt><dd>o mais barato</dd><dt>Garante</dt><dd>fluxo máximo de menor custo</dd></dl></div>
     </div>
-    <p class="callout" style="margin-top:14px"><b>Ressalva:</b> o custo mínimo também põe custos no grafo residual, com a volta custando −p.</p>
-    <p class="pres-only big">Obrigado. Perguntas?</p>
+    <p class="callout synth-note"><b>Ressalva:</b> o custo mínimo também põe custos no grafo residual, com a volta custando <code class="cost">−p</code>.</p>
     <details class="study"><summary>Tempo de execução e resultado na rede de exemplo</summary>
       <div class="table-wrap"><table>
         <thead><tr><th>Critério</th><th>Tempo</th><th>Na rede de exemplo</th></tr></thead>
@@ -439,7 +494,7 @@
       </table></div>
       <p>F é o valor do fluxo máximo. Como Ford-Fulkerson com DFS, o custo mínimo volta a depender de F: não herda a garantia de Edmonds-Karp.</p>
     </details>
-    <aside class="notes"><p>Juntando tudo. No topo, o método de Ford-Fulkerson: achar um caminho aumentante e mandar fluxo por ele, repetindo. Embaixo, três critérios de escolha. Com DFS, pegamos o primeiro caminho que aparecer e garantimos o fluxo máximo. Com BFS, que é Edmonds-Karp, pegamos o caminho com menos arestas e garantimos o fluxo máximo de forma rápida. Com Bellman-Ford, pegamos o caminho mais barato e garantimos o fluxo máximo de menor custo.</p><p>Só uma ressalva honesta: a versão de custo mínimo não muda só a escolha. Ela também precisa dos custos no residual, com as voltas custando menos p. Mas o método continua o mesmo. Obrigado. Alguma pergunta?</p></aside>
+    <aside class="notes"><p>Juntando tudo. No topo, o método de Ford-Fulkerson: achar um caminho aumentante e mandar fluxo por ele, repetindo.</p><p>Embaixo, três critérios de escolha. Com DFS, a implementação mais comum, pegamos o primeiro caminho que aparecer e garantimos o fluxo máximo. Com BFS, que é Edmonds-Karp, pegamos o caminho com menos arestas e garantimos o fluxo máximo de forma rápida, mesmo com capacidades grandes. Com Bellman-Ford, pegamos o caminho mais barato e garantimos o fluxo máximo de menor custo.</p><p>Só uma ressalva honesta: a versão de custo mínimo não muda só a escolha. Ela também precisa dos custos no residual, com as voltas custando menos p. Mas o método continua o mesmo.</p><p>Obrigado. Alguma pergunta?</p></aside>
   </div>
 </section>
 
@@ -598,6 +653,6 @@ BellmanFord(residual, s):
   <button type="button" class="btn icon" data-action="next" aria-label="Próxima cena">▶</button>
 </div>
 
-<script type="module" src="js/main.js?v=202612012037"></script>
+<script type="module" src="js/main.js?v=202612012241"></script>
 </body>
 </html>

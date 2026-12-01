@@ -1,13 +1,14 @@
 // Componentes interativos pequenos (W1–W8), usados nas seções da página.
-import { createGraphView, networkModel, residualModel, weightedModel, fmtDist } from '../viz/graph-view.js?v=202612012037';
-import { renderPseudocode } from '../viz/pseudocode-view.js?v=202612012037';
-import { pseudocodeFor, run } from '../algorithms/augment.js?v=202612012037';
-import { buildArcs, residualCap, applyPath, pathNodes } from '../core/residual.js?v=202612012037';
-import { flowCost, flowValue, balance, edgeName } from '../core/network.js?v=202612012037';
-import { findNegativeCycle, cycleCost, pushCycle } from '../algorithms/verify.js?v=202612012037';
-import { dijkstraSteps, bellmanFordSteps } from '../algorithms/shortest-path.js?v=202612012037';
-import { DIAMOND, DIAMOND_FLOWS, worstCase, DIJKSTRA_TRAP, PRESETS } from '../../data/networks.js?v=202612012037';
-import { registerStepper, h, refs } from './stepper.js?v=202612012037';
+import { createGraphView, networkModel, residualModel, weightedModel, fmtDist } from '../viz/graph-view.js?v=202612012241';
+import { renderPseudocode } from '../viz/pseudocode-view.js?v=202612012241';
+import { pseudocodeFor, run } from '../algorithms/augment.js?v=202612012241';
+import { buildArcs, residualCap, applyPath, pathNodes, minCut } from '../core/residual.js?v=202612012241';
+import { ICONES } from '../../data/icones.js?v=202612012241';
+import { flowCost, flowValue, balance, edgeName } from '../core/network.js?v=202612012241';
+import { findNegativeCycle, cycleCost, pushCycle } from '../algorithms/verify.js?v=202612012241';
+import { dijkstraSteps, bellmanFordSteps } from '../algorithms/shortest-path.js?v=202612012241';
+import { DIAMOND, DIAMOND_FLOWS, worstCase, DIJKSTRA_TRAP, PRESETS } from '../../data/networks.js?v=202612012241';
+import { registerStepper, h, refs } from './stepper.js?v=202612012241';
 
 // ---------- estáticos ----------
 export function staticGraph(el) {
@@ -60,8 +61,8 @@ export function w1Solutions(el) {
 // ---------- W2: rede com fluxo de valor 3, clicável ----------
 export function w2Flow(el) {
   const root = h(`<div class="w w2">
-    <div data-ref="g" class="panel w2-graph"></div>
-    <p class="hint">Clique num vértice ou numa aresta · clique no fundo ou <kbd>Esc</kbd> para limpar</p>
+    <figure class="panel w2-graph"><figcaption>Rede <small>fluxo/capacidade · clique num vértice ou numa aresta</small></figcaption><div data-ref="g"></div></figure>
+    <p class="hint">Clique no fundo do desenho ou tecle <kbd>Esc</kbd> para limpar a seleção.</p>
     <div class="w2-card" data-ref="info" aria-live="polite"></div>
   </div>`);
   el.appendChild(root);
@@ -451,16 +452,16 @@ export function w7Dijkstra(el) {
 export function w8Cycle(el) {
   const G = buildArcs(DIAMOND);
   const root = h(`<div class="w w8">
-    <div class="w-toolbar">
+    <div class="w-toolbar w8-ctl">
       <button type="button" class="btn" data-ref="find">1. Mostrar o ciclo negativo</button>
       <button type="button" class="btn primary" data-ref="push">2. Empurrar 1 unidade pelo ciclo</button>
       <button type="button" class="btn" data-ref="reset">⟲ Voltar à solução A</button>
     </div>
-    <div class="w-grid">
+    <div class="w-grid w8-graphs">
       <figure class="panel"><figcaption data-ref="cap1">Solução A <small>fluxo/capacidade [custo]</small></figcaption><div data-ref="g1"></div></figure>
       <figure class="panel"><figcaption>Grafo residual <small>capacidade [custo]</small></figcaption><div data-ref="g2"></div></figure>
     </div>
-    <div class="w-grid"><div class="table-wrap"><table class="mini" data-ref="table" hidden><thead><tr><th>Trecho</th><th>Tipo</th><th>Custo</th></tr></thead><tbody data-ref="rows"></tbody></table></div>
+    <div class="w-grid w8-bottom"><div class="table-wrap"><table class="mini" data-ref="table" hidden><thead><tr><th>Trecho</th><th>Tipo</th><th>Custo</th></tr></thead><tbody data-ref="rows"></tbody></table></div>
     <div class="big-stats"><div><span>Fluxo</span><strong data-ref="flow"></strong></div><div><span>Custo</span><strong data-ref="cost"></strong></div></div></div>
     <p class="info" data-ref="msg" aria-live="polite"></p>
   </div>`);
@@ -558,7 +559,7 @@ export function wResNet(el) {
     if (sel !== null) pathArcs = [2 * sel, 2 * sel + 1];
     if (mode === 'path') pathArcs = PATH;
     if (mode === 'neg') cycleArcs = G.arcs.filter((a) => a.reverse).map((a) => a.id);
-    view.render(residualModel(DIAMOND, f, { G, showCost: withCost, pathArcs, cycleArcs }));
+    view.render(residualModel(DIAMOND, f, { G, showCost: withCost, pathArcs, cycleArcs, showZero: true }));
     root.querySelectorAll('[data-col]').forEach((c) => c.classList.toggle('hl', sel !== null && Number(c.dataset.col) === sel));
     if (sel !== null) {
       const e = DIAMOND.edges[sel];
@@ -702,7 +703,133 @@ export function wPedagio(el) {
   draw();
 }
 
+// ---------- Execução de Ford-Fulkerson passo a passo (busca e aumento), rede e residual juntos ----------
+// data-inicio="0": iterações 1 a 3 · data-inicio="4": a volta destrava (iteração 4 e fim)
+export function wFF(el) {
+  const G = buildArcs(DIAMOND);
+  const ROTEIRO = [['s', 'a', 'b', 't'], ['s', 'a', 't'], ['s', 'b', 't'], ['s', 'b', 'a', 't']];
+  const its = [];
+  let fl = DIAMOND.edges.map(() => 0);
+  for (const nodes of ROTEIRO) {
+    const path = nodes.slice(1).map((v, i) => {
+      const u = nodes[i];
+      const cand = G.adj[u].map((a) => G.arcs[a]).filter((a) => a.to === v && residualCap(DIAMOND, fl, a) > 0);
+      return (cand.find((a) => !a.reverse) || cand[0]).id;
+    });
+    const caps = path.map((a) => residualCap(DIAMOND, fl, G.arcs[a]));
+    const b = Math.min(...caps);
+    const after = applyPath(DIAMOND, fl, G, path, b);
+    its.push({ nodes, path, caps, b, before: fl, after, value: flowValue(DIAMOND, after), usedRev: path.some((a) => G.arcs[a].reverse) });
+    fl = after;
+  }
+  const fromFour = el.dataset.inicio === '4';
+  // cada passo: { flow, it (índice), fase: 'busca' | 'aumento', etapa, msg, rows: função(j) → 0 oculta, 1 busca, 2 completa }
+  const steps = fromFour ? [
+    { flow: its[3].before, etapa: 'Depois da iteração 3', noSat: true, rows: (j) => (j < 3 ? 2 : 0),
+      msg: 'Fluxo 4 depois das três primeiras iterações.' },
+    { flow: its[3].before, etapa: 'Sem voltas: trava em 4', cls: 'bad', rows: (j) => (j < 3 ? 2 : 0),
+      msg: '<span class="sat-word">Procurando só na rede original, não há mais caminho com folga: trava em 4.</span> Mas o máximo é 5.' },
+    { flow: its[3].before, it: 3, fase: 'busca', etapa: 'Iteração 4 · busca', rows: (j) => (j < 3 ? 2 : 1),
+      msg: 'O caminho usa a <b class="key-rev">volta de b para a</b>: o fluxo de a para b vai diminuir.' },
+    { flow: its[3].after, it: 3, fase: 'aumento', etapa: 'Iteração 4 · aumento', rows: () => 2,
+      msg: 'A aresta de a para b caiu de 2 para 1: o fluxo foi <b>reorganizado</b>. Fluxo 5.' },
+    { flow: its[3].after, etapa: 'Fim', cls: 'good', fim: true, noSat: true, rows: () => 2,
+      msg: '<b class="good-word">Fim: no residual, s não alcança t.</b> As duas arestas que saem de s formam uma barreira.' },
+  ] : [
+    { flow: its[0].before, etapa: 'Início', rows: () => 0,
+      msg: 'Fluxo zero: no residual, as idas têm a capacidade toda e as voltas têm 0 (tracejadas).' },
+    ...[0, 1, 2].flatMap((i) => [
+      { flow: its[i].before, it: i, fase: 'busca', etapa: `Iteração ${i + 1} · busca`, rows: (j) => (j < i ? 2 : j === i ? 1 : 0),
+        msg: 'Busca: um caminho de s até t no residual. O gargalo é a menor capacidade residual dele.' },
+      { flow: its[i].after, it: i, fase: 'aumento', etapa: `Iteração ${i + 1} · aumento`, rows: (j) => (j <= i ? 2 : 0),
+        msg: i < 2 ? 'Aumento: cada ida do caminho perde o gargalo e a volta correspondente ganha o gargalo.' : 'Fluxo 4. Até aqui, nenhuma volta foi usada.' },
+    ]),
+  ];
+  const nRows = fromFour ? 4 : 3;
+  const root = h(`<div class="w ff">
+    <div class="w-toolbar ff-ctl">
+      <button type="button" class="btn icon" data-ref="prev" aria-label="Passo anterior">◀</button>
+      <button type="button" class="btn primary" data-ref="next">Próximo passo ▶</button>
+      <button type="button" class="btn" data-ref="reset">⟲ Reiniciar</button>
+      <span class="sim-progress" data-ref="prog"></span>
+    </div>
+    <div class="ff-graphs">
+      <figure class="panel"><figcaption>Rede <small>fluxo/capacidade</small></figcaption><div data-ref="g1"></div></figure>
+      <figure class="panel"><figcaption>Grafo residual <small>capacidade · <span class="key-rev">volta</span></small></figcaption><div data-ref="g2"></div></figure>
+    </div>
+    <div class="table-wrap"><table class="ff-table"><thead><tr><th>Iteração</th><th>Caminho no residual</th><th>Capacidades residuais</th><th>Gargalo</th><th>Fluxo</th></tr></thead><tbody data-ref="rows"></tbody></table></div>
+    <p class="ff-msg" data-ref="msg" aria-live="polite"></p>
+  </div>`);
+  el.appendChild(root);
+  const r = refs(root);
+  const v1 = createGraphView(r.g1, { label: 'Rede com o fluxo atual' });
+  const v2 = createGraphView(r.g2, { label: 'Grafo residual do fluxo atual' });
+  const scene = el.closest('.scene');
+  const tag = scene?.querySelector('.etapa');
+  let k = 0;
+  const draw = () => {
+    const st = steps[k];
+    const it = st.it !== undefined ? its[st.it] : null;
+    const pe = new Map();
+    if (it) for (const a of it.path) pe.set(G.arcs[a].edge, G.arcs[a].reverse ? 'rev' : 'fwd');
+    const cut = st.fim ? minCut(DIAMOND, st.flow, G) : null;
+    const nm = networkModel(DIAMOND, st.flow, { showCost: false, pathEdges: pe, cutEdges: cut ? cut.edges : [] });
+    if (st.noSat) nm.edges.forEach((e) => { e.cls = e.cls.filter((c) => c !== 'is-sat'); });
+    if (cut) nm.edges.forEach((e, i) => { if (cut.edges.includes(i)) e.cls = e.cls.filter((c) => c !== 'is-sat'); });
+    v1.render(nm);
+    const rm = residualModel(DIAMOND, st.flow, { G, showCost: false, showZero: true, pathArcs: it && st.fase === 'busca' ? it.path : [] });
+    if (cut) rm.nodes.forEach((n) => { if (cut.S.includes(n.id)) n.cls.push('in-reach'); });
+    v2.render(rm);
+    r.rows.innerHTML = Array.from({ length: nRows }, (_, j) => {
+      const v = st.rows(j);
+      const x = its[j];
+      if (!v) return '<tr class="vazia"><td colspan="5">&nbsp;</td></tr>';
+      const caminho = x.nodes.join(' → ') + (x.usedRev ? ' <span class="tag-rev">volta</span>' : '');
+      return `<tr class="${v === 1 ? 'atual' : ''}${x.usedRev ? ' used-rev' : ''}"><td>${j + 1}</td><td class="mono">${caminho}</td><td class="mono">${x.caps.join(', ')}</td><td class="mono"><b>${x.b}</b></td><td class="mono"><b>${v === 2 ? x.value : ''}</b></td></tr>`;
+    }).join('');
+    r.msg.innerHTML = st.msg;
+    r.prog.textContent = `passo ${k} de ${steps.length - 1}`;
+    r.prev.disabled = k === 0;
+    r.next.disabled = k === steps.length - 1;
+    if (tag) { tag.textContent = st.etapa; tag.dataset.cls = st.cls || ''; }
+  };
+  const go = (n) => { const m = Math.max(0, Math.min(steps.length - 1, n)); if (m === k) return false; k = m; draw(); return true; };
+  r.next.addEventListener('click', () => go(k + 1));
+  r.prev.addEventListener('click', () => go(k - 1));
+  r.reset.addEventListener('click', () => go(0));
+  registerStepper(el, {
+    next: () => go(k + 1),
+    prev: () => go(k - 1),
+    enter: (dir) => { k = dir < 0 ? steps.length - 1 : 0; draw(); },
+  });
+  draw();
+}
+
+// ---------- “Estradas com pedágio”: a rede da transportadora, com ícones ----------
+export function wEstradas(el) {
+  const view = createGraphView(el, { label: 'A rede como estradas: capacidade em caminhões por dia e pedágio por caminhão' });
+  view.render(networkModel(DIAMOND, null, { showFlow: false }));
+  const put = (name, x, y, size, cls) => {
+    const doc = new DOMParser().parseFromString(ICONES[name].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '), 'image/svg+xml');
+    const svg = document.importNode(doc.documentElement, true);
+    svg.setAttribute('x', x); svg.setAttribute('y', y); svg.setAttribute('width', size); svg.setAttribute('height', size);
+    svg.setAttribute('class', `ico ${cls}`);
+    view.svg.appendChild(svg);
+  };
+  const s = DIAMOND.nodes.find((n) => n.id === 's');
+  const t = DIAMOND.nodes.find((n) => n.id === 't');
+  put('deposito', s.x - 26, s.y - 84, 52, 'ico-deposito');
+  put('cidade', t.x - 26, t.y - 84, 52, 'ico-cidade');
+}
+
+// Ícones em HTML: <span data-icone="caminhao"></span>
+export function fillIcons(root = document) {
+  root.querySelectorAll('[data-icone]').forEach((n) => { n.innerHTML = ICONES[n.dataset.icone] || ''; });
+}
+
 export const WIDGETS = {
+  ff: wFF,
+  estradas: wEstradas,
   pedagio: wPedagio,
   ekgraph: wEkGraph,
   edge: wEdge,

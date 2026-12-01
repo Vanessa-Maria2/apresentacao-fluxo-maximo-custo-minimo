@@ -1,13 +1,13 @@
 // Simulador completo: executa os algoritmos de verdade sobre a rede atual
 // e permite percorrer o rastro passo a passo, comparar e editar a rede.
-import { run, pseudocodeFor } from '../algorithms/augment.js?v=202612012037';
-import { STRATEGIES } from '../algorithms/search.js?v=202612012037';
-import { createGraphView, networkModel, residualModel, fmtDist } from '../viz/graph-view.js?v=202612012037';
-import { renderPseudocode } from '../viz/pseudocode-view.js?v=202612012037';
-import { Player } from './player.js?v=202612012037';
-import { registerStepper, h, refs } from './stepper.js?v=202612012037';
-import { cloneNetwork, validateNetwork, edgeName } from '../core/network.js?v=202612012037';
-import { PRESETS } from '../../data/networks.js?v=202612012037';
+import { run, pseudocodeFor } from '../algorithms/augment.js?v=202612012241';
+import { STRATEGIES } from '../algorithms/search.js?v=202612012241';
+import { createGraphView, networkModel, residualModel, fmtDist } from '../viz/graph-view.js?v=202612012241';
+import { renderPseudocode } from '../viz/pseudocode-view.js?v=202612012241';
+import { Player } from './player.js?v=202612012241';
+import { registerStepper, h, refs } from './stepper.js?v=202612012241';
+import { cloneNetwork, validateNetwork, edgeName } from '../core/network.js?v=202612012241';
+import { PRESETS } from '../../data/networks.js?v=202612012241';
 
 const ALGOS = ['ssp', 'bfs', 'dfs', 'dijkstra', 'longest'];
 const PRESET_LABELS = {
@@ -79,8 +79,11 @@ const TEMPLATE = `
 
 export function createSimulator(container, { network, algorithm = 'ssp', compact = false } = {}) {
   const root = h(TEMPLATE);
+  // conteúdo extra da cena (ex.: conclusões mostradas no fim da execução) vai para o lado do texto
+  const extra = container.querySelector(':scope > .sim-fim');
   container.appendChild(root);
   const r = refs(root);
+  if (extra) r.text.after(extra);
   let net = cloneNetwork(network);
   let algo = algorithm;
   let result = null;
@@ -138,6 +141,7 @@ export function createSimulator(container, { network, algorithm = 'ssp', compact
       pathArcs: showPath ? step.path : [],
       bottleneckArcs: step.kind === 'bottleneck' ? step.bottleneckArcs : [],
       cutSet: cut ? cut.S : null,
+      showZero: net.edges.length <= 6, // redes pequenas: as arestas de capacidade 0 aparecem esmaecidas
     }));
     renderPseudocode(r.pseudo, pseudocodeFor(algo), step.line);
     const it = result.iterations;
@@ -152,8 +156,15 @@ export function createSimulator(container, { network, algorithm = 'ssp', compact
     ];
     r.stats.innerHTML = stats.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
     r.text.textContent = step.text;
-    r.summary.innerHTML = it.slice(0, step.iteration).map((x) => `<tr${x.usedReverse ? ' class="used-rev"' : ''}><td>${x.k}</td><td>${x.pathNodes.join(' → ')}${x.usedReverse ? ' <span class="tag-rev">volta</span>' : ''}</td><td>${x.unitCost}</td><td>${x.bottleneck}</td><td>${x.totalFlow}</td><td>${x.totalCost}</td></tr>`).join('')
-      || '<tr><td colspan="6" class="muted">Nenhuma iteração ainda.</td></tr>';
+    const done = it.slice(0, step.iteration).map((x) => `<tr${x.usedReverse ? ' class="used-rev"' : ''}><td>${x.k}</td><td>${x.pathNodes.join(' → ')}${x.usedReverse ? ' <span class="tag-rev">volta</span>' : ''}</td><td>${x.unitCost}</td><td>${x.bottleneck}</td><td>${x.totalFlow}</td><td>${x.totalCost}</td></tr>`);
+    // iteração em andamento: a linha aparece e vai sendo preenchida (caminho, custo, gargalo)
+    if (['search', 'bf-round', 'choose', 'bottleneck'].includes(step.kind)) {
+      const rev = step.path && step.path.some((a) => result.G.arcs[a].reverse);
+      done.push(`<tr class="atual"><td>${step.iteration + 1}</td><td>${step.pathNodes ? step.pathNodes.join(' → ') + (rev ? ' <span class="tag-rev">volta</span>' : '') : '<span class="muted">buscando…</span>'}</td><td>${step.unitCost ?? ''}</td><td>${step.kind === 'bottleneck' ? step.bottleneck : ''}</td><td></td><td></td></tr>`);
+    }
+    r.summary.innerHTML = done.join('') || '<tr><td colspan="6" class="muted">Nenhuma iteração ainda.</td></tr>';
+    container.dataset.passo = `${index + 1}/${total}`;
+    root.dataset.kind = step.kind;
     r.progress.textContent = `passo ${index + 1} de ${total}`;
     r.prev.disabled = index === 0;
     r.first.disabled = index === 0;
@@ -208,7 +219,7 @@ export function createSimulator(container, { network, algorithm = 'ssp', compact
     const max = Math.max(...results.map((x) => x.iterations.length));
     r.compare.hidden = false;
     r.compare.innerHTML = `
-      <div class="cmp-head"><h4>Mesma rede, três formas de preencher a lacuna</h4>
+      <div class="cmp-head"><h4>Mesma rede, três critérios de escolha</h4>
       <button type="button" class="btn" data-c="close">Fechar comparação</button></div>
       <div class="cmp-grid">${results.map((x, i) => `<div class="cmp-col"><h5>${x.label}</h5><div data-c="g${i}"></div><dl class="cmp-stats" data-c="s${i}"></dl></div>`).join('')}</div>
       <div class="sim-controls">
@@ -249,7 +260,7 @@ export function createSimulator(container, { network, algorithm = 'ssp', compact
     q('close').addEventListener('click', closeCompare);
     draw();
     cmp.draw = draw;
-    r.compare.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (!document.body.classList.contains('modo-apresentacao')) r.compare.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   function closeCompare() { r.compare.hidden = true; r.compare.innerHTML = ''; cmp = null; }
   r.compareBtn.addEventListener('click', () => (cmp ? closeCompare() : openCompare()));
