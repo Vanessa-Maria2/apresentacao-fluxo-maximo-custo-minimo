@@ -62,6 +62,14 @@ function check(scene) {
     }
   }
 
+  // 1b) caixas com rolagem ou conteúdo cortado (barra de rolagem aparecendo, por exemplo)
+  for (const el of scene.querySelectorAll('*')) {
+    if (el.closest('svg') || !visible(el) || hiddenByAncestor(el, scene)) continue;
+    const cs = getComputedStyle(el);
+    if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+    if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) issues.push(`conteúdo maior que a caixa (rolagem/corte): ${name(el)}`);
+  }
+
   // 2) grafos SVG: fonte efetiva, posição e sobreposição de rótulos
   for (const svg of scene.querySelectorAll('svg.graph')) {
     if (!visible(svg) || hiddenByAncestor(svg, scene)) continue;

@@ -7,7 +7,7 @@
    ===================================================================== */
 
 html.pres { font-size: 24px; }
-.modo-apresentacao { --fs: 24px; background: #11151c; overflow: hidden; }
+.modo-apresentacao { --fs: 24px; background: var(--bg); overflow: hidden; }
 .modo-apresentacao .layout { display: block; }
 .modo-apresentacao .sidebar,
 .modo-apresentacao footer.site,
@@ -142,7 +142,8 @@ html.pres { font-size: 24px; }
 .modo-apresentacao .crit { padding: 14px 18px; gap: 4px; }
 .modo-apresentacao .crit strong { font-size: 30px; }
 .modo-apresentacao .crit span, .modo-apresentacao .crit em { font-size: 23px; }
-.modo-apresentacao .metodo-foot { margin-top: 22px; font-size: 26px; }
+.modo-apresentacao .metodo-foot { margin-top: 12px; font-size: 26px; }
+.modo-apresentacao :is(.metodo, .ek) > :not(.ek-bottom) { flex: none; }
 .modo-apresentacao .metodo[data-shown="0"] .ar1, .modo-apresentacao .metodo[data-shown="0"] .c1,
 .modo-apresentacao .metodo:is([data-shown="0"], [data-shown="1"]) .ar2, .modo-apresentacao .metodo:is([data-shown="0"], [data-shown="1"]) .c2,
 .modo-apresentacao .metodo:not([data-shown="3"]) .ar3, .modo-apresentacao .metodo:not([data-shown="3"]) .c3,
@@ -272,7 +273,7 @@ html.pres { font-size: 24px; }
 .modo-apresentacao .otimo-def { font-size: 22px; line-height: 1.35; margin: 0; padding: 8px 16px; border-radius: 10px; background: var(--path-bg); color: var(--max-1); }
 
 /* ---------- 18. Síntese ---------- */
-.modo-apresentacao .synth-top { grid-template-columns: 1fr 640px; gap: 24px; font-size: 24px; }
+.modo-apresentacao .synth-top { grid-template-columns: 1fr 700px; gap: 24px; font-size: 24px; }
 .modo-apresentacao .synth-top p { margin: 0; }
 .modo-apresentacao .mini-pseudo { font-size: 21px; line-height: 1.6; padding: 10px 16px; }
 .modo-apresentacao .synth { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 0; flex: 1; min-height: 0; }
