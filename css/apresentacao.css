@@ -159,8 +159,8 @@ html.pres { font-size: 24px; }
 .modo-apresentacao .ek-cx { font-size: 26px; }
 /* O critério “o caminho mais barato” */
 .modo-apresentacao .cc-cards { gap: 18px; }
-.modo-apresentacao .cc-card { font-size: 30px; padding: 30px 30px; line-height: 1.4; }
-.modo-apresentacao .cc-banner { font-size: 32px; padding: 26px; }
+.modo-apresentacao .cc-card { font-size: 26px; padding: 20px 26px; line-height: 1.4; }
+.modo-apresentacao .cc-banner { font-size: 30px; padding: 20px; }
 
 /* ---------- 6 e 7. Ford-Fulkerson passo a passo ---------- */
 .modo-apresentacao .ff { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; margin: 0; }

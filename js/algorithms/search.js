@@ -1,7 +1,7 @@
 // Critérios de escolha do caminho aumentante no método de Ford-Fulkerson.
 // Cada estratégia recebe (net, flow, G) e devolve { path: [arcos] | null, ...info }.
-import { residualCap } from '../core/residual.js?v=202612020009';
-import { bellmanFord, dijkstraReduced } from './shortest-path.js?v=202612020009';
+import { residualCap } from '../core/residual.js?v=202612020034';
+import { bellmanFord, dijkstraReduced } from './shortest-path.js?v=202612020034';
 
 function rebuild(prevArc, G, s, t) {
   if (!(t in prevArc)) return null;

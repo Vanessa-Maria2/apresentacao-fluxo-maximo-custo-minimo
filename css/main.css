@@ -595,3 +595,4 @@ table.trad td:first-child { width: 2.6em; text-align: center; }
 .otimo-def { margin-top: 10px; }
 .modo-estudo .ff-table tr.vazia { display: none; }
 .nw { white-space: nowrap; }
+.scene-estudo { padding: 12px 0 28px; max-width: 1240px; }

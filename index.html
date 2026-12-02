@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fluxo máximo de custo mínimo — Grafos (DIM0549) · UFRN</title>
 <meta name="description" content="Página interativa sobre o problema do fluxo máximo de custo mínimo: redes de fluxo, Ford-Fulkerson, Edmonds-Karp, Successive Shortest Path e um simulador passo a passo.">
-<link rel="stylesheet" href="css/tokens.css?v=202612020009">
-<link rel="stylesheet" href="css/main.css?v=202612020009">
-<link rel="stylesheet" href="css/graph.css?v=202612020009">
-<link rel="stylesheet" href="css/apresentacao.css?v=202612020009">
+<link rel="stylesheet" href="css/tokens.css?v=202612020034">
+<link rel="stylesheet" href="css/main.css?v=202612020034">
+<link rel="stylesheet" href="css/graph.css?v=202612020034">
+<link rel="stylesheet" href="css/apresentacao.css?v=202612020034">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='6' cy='16' r='4' fill='%236d28d9'/%3E%3Ccircle cx='26' cy='16' r='4' fill='%236d28d9'/%3E%3Cpath d='M10 16h12' stroke='%236d28d9' stroke-width='3'/%3E%3C/svg%3E">
 </head>
 <body class="modo-estudo">
@@ -40,12 +40,12 @@
     <li><a href="#edmonds-karp">3. Critério: velocidade (Edmonds-Karp)</a></li>
     <li class="main-topic"><a href="#custo-minimo">4. Critério: custo (estradas com pedágio)</a></li>
     <li class="main-topic"><a href="#simulador">Custo mínimo: execução</a></li>
-    <li><a href="#busca">Como achar o caminho mais barato</a></li>
     <li><a href="#otimalidade">Por que o resultado é ótimo</a></li>
     <li><a href="#sintese">5. Síntese</a></li>
   </ol>
   <p class="side-title">Estudo</p>
   <ol>
+    <li><a href="#busca">Dijkstra × Bellman-Ford</a></li>
     <li><a href="#aplicacoes">Aplicações</a></li>
     <li><a href="#estudo">Pseudocódigos comentados</a></li>
     <li><a href="#resumo">Resumo comparativo</a></li>
@@ -358,7 +358,7 @@
     <aside class="notes"><p>Será que Ford-Fulkerson já resolve isso?</p><p>[Apontar para as duas soluções.] Aqui estão duas soluções de fluxo máximo para a transportadora. As duas entregam 5 caminhões. Mas a da esquerda paga 28 de pedágio e a da direita paga 25. [Passador: destaca a diferença.] A diferença está em uma unidade que, na direita, vai de a para b e depois para t, em vez de ir pela aresta cara de a para t, que custa 5.</p><p>Ford-Fulkerson ignora os custos. Dependendo da ordem dos caminhos, ele pode devolver qualquer uma das duas. Por exemplo, se ele mandar primeiro por s, a, t e depois por s, b, t, cai direto na solução de 28. Então precisamos de um critério novo para escolher o caminho.</p></aside>
   </div>
 
-  <div class="scene" id="cena-criterio-custo" data-time="45" data-title="O critério “o caminho mais barato”">
+  <div class="scene" id="cena-criterio-custo" data-time="60" data-title="O critério “o caminho mais barato”">
     <p class="kicker">Parte 3 · O critério pensando em custo</p>
     <h2>O critério “o caminho mais barato”</h2>
     <div class="ek">
@@ -372,15 +372,15 @@
     <b>devolver</b> o fluxo</code></pre>
       </div>
       <div class="cc-cards">
-        <p class="cc-card">O <span class="term" data-term="custo de um caminho">custo de um caminho</span> é a <b>soma dos custos residuais</b> das suas arestas.</p>
-        <p class="cc-card">As voltas contam como <b class="cc-desc">desconto</b>.</p>
+        <p class="cc-card">O <span class="term" data-term="custo de um caminho">custo de um caminho</span> é a <b>soma dos custos residuais</b> das suas arestas. As voltas contam como <b class="cc-desc">desconto</b>.</p>
+        <p class="cc-card"><b>Por que Bellman-Ford?</b> As voltas têm custo negativo, e Dijkstra pode errar com custos negativos. Bellman-Ford não erra.</p>
       </div>
       <p class="cc-banner">Mesmo método, com uma única linha diferente.</p>
     </div>
     <details class="study"><summary>O nome clássico</summary>
       <p>Esse algoritmo é conhecido como <b><span class="term" data-term="Successive Shortest Path">Successive Shortest Path</span></b> (caminhos mínimos sucessivos): a cada iteração, envia fluxo pelo caminho mínimo, em custo, do grafo residual.</p>
     </details>
-    <aside class="notes"><p>E agora o segundo critério. Ele diz: escolha sempre o caminho mais barato. O custo de um caminho é a soma dos custos residuais das suas arestas, e as voltas entram como desconto.</p><p>[Apontar para a caixa.] Olhem o pseudocódigo: é exatamente o mesmo método do slide 5. A única linha diferente é a da caixa. O resto, calcular o gargalo e mandar o fluxo, continua igual.</p></aside>
+    <aside class="notes"><p>E agora o segundo critério. Ele diz: escolha sempre o caminho mais barato. O custo de um caminho é a soma dos custos residuais das suas arestas, e as voltas entram como desconto.</p><p>[Apontar para o segundo cartão.] E por que Bellman-Ford, e não Dijkstra, que é o que vem à cabeça para caminho mais barato? Porque as voltas têm custo negativo, e Dijkstra pode errar com custos negativos: ele considera a distância de um vértice definitiva cedo demais. Bellman-Ford testa todas as arestas várias vezes e acerta mesmo assim.</p><p>[Apontar para a caixa.] Olhem o pseudocódigo: é exatamente o mesmo método do slide 5. A única linha diferente é a da caixa. O resto, calcular o gargalo e mandar o fluxo, continua igual.</p></aside>
   </div>
 </section>
 
@@ -415,33 +415,6 @@
       </ul>
     </details>
     <aside class="notes"><p>Vamos rodar na nossa rede. À esquerda, a rede com fluxo, capacidade e custo; à direita, o grafo residual com capacidade e custo. Cada iteração tem quatro passos no passador: busca (as distâncias do Bellman-Ford aparecem sobre os vértices), escolha do caminho, gargalo e envio. A tabela embaixo vai sendo preenchida.</p><p>[Iteração 1.] O caminho mais barato é s, a, b, t, pelo meio, porque cada uma dessas arestas custa só 1. Custo por unidade: 3. O gargalo é 2, por causa da aresta de a para b. Mandamos 2 unidades, com custo 6.</p><p>[Iteração 2.] A aresta de a para b encheu, então a rota pelo meio fechou. O mais barato agora é s, b, t: custo 4 mais 1, igual a 5. Cabe 1 unidade, porque b para t já tinha 2 de 3. Fluxo 3, custo acumulado 11.</p><p>[Iteração 3.] Agora b para t encheu. Sobra s, a, t, que é cara por causa da aresta de a para t: custo 6 por unidade. Mandamos 1. Fluxo 4, custo 17. Reparem onde estamos: fluxo 4, com as mesmas arestas cheias do slide 7. É exatamente o ponto em que a tentativa ingênua travou na parte 1.</p><p>[Iteração 4.] E a saída é a mesma de antes: a volta de b para a. Distâncias: s 0, b 4, e a 3, menor que b, por causa da volta de custo menos 1; t 8. O caminho mais barato agora é s, b, a, t: 4, menos 1 da volta, mais 5, que dá 8. O gargalo é 1.</p><p>O que isso significa? A gente desfaz uma unidade que ia de a para b, recupera o 1 que tinha pago por ela, e manda essa unidade por a para t. Ao mesmo tempo, b passa a receber a unidade direto de s. Fluxo 5, custo total 25, que é a solução mais barata do slide 13.</p><p>[Fim: tabela-resumo.] Olhando a tabela, duas coisas chamam atenção. Primeiro: o custo por unidade só cresce, 3, 5, 6, 8. O algoritmo usa primeiro as rotas baratas. Segundo: cada linha já é uma resposta ótima. Se alguém pedir para mandar só 4 unidades da forma mais barata, a resposta é 17. Por isso o mesmo algoritmo resolve a versão com demanda: é só parar no momento certo.</p><p>[Opcional: “Comparar os algoritmos”.] DFS: 28. Edmonds-Karp: 28. Custo mínimo: 25.</p></aside>
-  </div>
-</section>
-
-<!-- ===================== COMO ACHAR O CAMINHO MAIS BARATO ===================== -->
-<section id="busca" class="secao">
-  <div class="scene" id="cena-busca" data-time="90" data-title="Como achar o caminho mais barato">
-    <p class="kicker">Parte 3 · O critério pensando em custo</p>
-    <h2>Como achar o caminho mais barato</h2>
-    <div class="busca-cards">
-      <div class="bc no"><b>BFS</b> <span class="veredito">não serve</span><p>Ignora os custos.</p></div>
-      <div class="bc no"><b>Dijkstra</b> <span class="veredito">não serve</span><p>Pode fixar a distância de um vértice cedo demais quando há custos negativos.</p></div>
-      <div class="bc yes"><b><span class="term" data-term="Bellman-Ford">Bellman-Ford</span></b> <span class="veredito">serve</span><p>Testa todas as arestas em cada rodada; com V − 1 rodadas, as distâncias ficam certas.</p></div>
-    </div>
-    <p class="busca-nota">Um grafo pequeno com uma aresta negativa, como as voltas do residual:</p>
-    <div data-widget="w7"></div>
-    <p class="callout fix study"><b>Sobre a rede do losango:</b> nela, Dijkstra <em>não</em> erraria — antes da iteração 4, <b>a</b> só é alcançável passando por <b>b</b>, então Dijkstra fixa b (4) antes de a (3). O exemplo acima é um caso em que ele realmente erra.</p>
-    <details class="study"><summary>Dijkstra com potenciais: o que se usa na prática</summary>
-      <p>Dá para usar Dijkstra se transformarmos os custos. Guarde um <span class="term" data-term="potencial">potencial</span> π(v) em cada vértice (por exemplo, a distância de s a v na iteração anterior) e use o <span class="term" data-term="custo reduzido">custo reduzido</span> p'(u, v) = p(u, v) + π(u) − π(v).</p>
-      <ul>
-        <li>Todo caminho de s a t tem seu custo deslocado pela mesma constante π(s) − π(t): o caminho mais barato continua o mesmo.</li>
-        <li>Com π = distâncias corretas, todos os custos reduzidos no residual ficam ≥ 0, e Dijkstra passa a ser correto.</li>
-        <li>Essa técnica aparece em Edmonds e Karp (1972). Cada iteração cai de O(V · E) (Bellman-Ford) para O(E log V) (Dijkstra com heap).</li>
-      </ul>
-      <p>No simulador (Modo Estudo), escolha “Custo mínimo (Dijkstra + potenciais)”: o resultado é o mesmo do Bellman-Ford.</p>
-      <p><b>Complexidade do SSP.</b> Com capacidades inteiras, cada iteração envia pelo menos 1 unidade: no máximo F iterações (F = valor do fluxo). Com Bellman-Ford, O(F · V · E); com Dijkstra e potenciais, O(F · E log V). Os dois são pseudo-polinomiais: escolher o mais barato não é escolher o mais curto, e o limite de Edmonds-Karp deixa de valer. Algoritmos polinomiais usam escala de capacidades ou de custos (Edmonds e Karp, 1972; Goldberg e Tarjan; Orlin) — ver a linha do tempo.</p>
-    </details>
-    <aside class="notes"><p>Falta uma peça: como achar o caminho mais barato em cada iteração?</p><p>BFS não serve: ela acha o caminho com menos arestas e ignora os custos.</p><p>Dijkstra é o que vem à cabeça para caminho mais barato, mas ele não funciona corretamente com custos negativos. Ele considera a distância de um vértice definitiva cedo demais, e uma aresta negativa descoberta depois pode baixar essa distância. E o nosso residual tem custos negativos em todas as voltas.</p><p>[Passador: 4 passos.] Neste grafo pequeno, Dijkstra fixa a com 2 e t com 3; só depois vê a aresta de b para a, de custo menos 4, que baixaria a para 1. Ele erra: diz 3 para t, e o certo é 2. Bellman-Ford acerta.</p><p>A ideia do Bellman-Ford é simples: em cada rodada, para cada aresta, perguntar se chegar ao destino dela passando por ali sai mais barato do que o melhor caminho conhecido até agora. Se sair, atualiza. Depois de V menos 1 rodadas, as distâncias estão todas corretas.</p><p>No nosso losango, antes da iteração 4, as distâncias eram s 0, b 4, a 3 e t 8: o a ficou mais perto que o b por causa da volta negativa, como vimos no simulador.</p></aside>
   </div>
 </section>
 
@@ -493,6 +466,32 @@
       <p>F é o valor do fluxo máximo. Como Ford-Fulkerson com DFS, o custo mínimo volta a depender de F: não herda a garantia de Edmonds-Karp.</p>
     </details>
     <aside class="notes"><p>Juntando tudo. No topo, o método de Ford-Fulkerson: achar um caminho aumentante e mandar fluxo por ele, repetindo.</p><p>Embaixo, três critérios de escolha. Com DFS, a implementação mais comum, pegamos o primeiro caminho que aparecer e garantimos o fluxo máximo. Com BFS, que é Edmonds-Karp, pegamos o caminho com menos arestas e garantimos o fluxo máximo de forma rápida, mesmo com capacidades grandes. Com Bellman-Ford, pegamos o caminho mais barato e garantimos o fluxo máximo de menor custo.</p><p>Só uma ressalva honesta: a versão de custo mínimo não muda só a escolha. Ela também precisa dos custos no residual, com as voltas custando menos p. Mas o método continua o mesmo.</p><p>Obrigado. Alguma pergunta?</p></aside>
+  </div>
+</section>
+
+<!-- ===================== COMO ACHAR O CAMINHO MAIS BARATO (só no Modo Estudo) ===================== -->
+<section id="busca" class="secao study-only">
+  <div class="scene-estudo" id="cena-busca">
+    <p class="kicker">Material de estudo</p>
+    <h2>Como achar o caminho mais barato: Dijkstra × Bellman-Ford</h2>
+    <div class="busca-cards">
+      <div class="bc no"><b>BFS</b> <span class="veredito">não serve</span><p>Ignora os custos.</p></div>
+      <div class="bc no"><b>Dijkstra</b> <span class="veredito">não serve</span><p>Pode fixar a distância de um vértice cedo demais quando há custos negativos.</p></div>
+      <div class="bc yes"><b><span class="term" data-term="Bellman-Ford">Bellman-Ford</span></b> <span class="veredito">serve</span><p>Testa todas as arestas em cada rodada; com V − 1 rodadas, as distâncias ficam certas.</p></div>
+    </div>
+    <p class="busca-nota">Um grafo pequeno com uma aresta negativa, como as voltas do residual:</p>
+    <div data-widget="w7"></div>
+    <p class="callout fix study"><b>Sobre a rede do losango:</b> nela, Dijkstra <em>não</em> erraria — antes da iteração 4, <b>a</b> só é alcançável passando por <b>b</b>, então Dijkstra fixa b (4) antes de a (3). O exemplo acima é um caso em que ele realmente erra.</p>
+    <details class="study"><summary>Dijkstra com potenciais: o que se usa na prática</summary>
+      <p>Dá para usar Dijkstra se transformarmos os custos. Guarde um <span class="term" data-term="potencial">potencial</span> π(v) em cada vértice (por exemplo, a distância de s a v na iteração anterior) e use o <span class="term" data-term="custo reduzido">custo reduzido</span> p'(u, v) = p(u, v) + π(u) − π(v).</p>
+      <ul>
+        <li>Todo caminho de s a t tem seu custo deslocado pela mesma constante π(s) − π(t): o caminho mais barato continua o mesmo.</li>
+        <li>Com π = distâncias corretas, todos os custos reduzidos no residual ficam ≥ 0, e Dijkstra passa a ser correto.</li>
+        <li>Essa técnica aparece em Edmonds e Karp (1972). Cada iteração cai de O(V · E) (Bellman-Ford) para O(E log V) (Dijkstra com heap).</li>
+      </ul>
+      <p>No simulador (Modo Estudo), escolha “Custo mínimo (Dijkstra + potenciais)”: o resultado é o mesmo do Bellman-Ford.</p>
+      <p><b>Complexidade do SSP.</b> Com capacidades inteiras, cada iteração envia pelo menos 1 unidade: no máximo F iterações (F = valor do fluxo). Com Bellman-Ford, O(F · V · E); com Dijkstra e potenciais, O(F · E log V). Os dois são pseudo-polinomiais: escolher o mais barato não é escolher o mais curto, e o limite de Edmonds-Karp deixa de valer. Algoritmos polinomiais usam escala de capacidades ou de custos (Edmonds e Karp, 1972; Goldberg e Tarjan; Orlin) — ver a linha do tempo.</p>
+    </details>
   </div>
 </section>
 
@@ -651,6 +650,6 @@ BellmanFord(residual, s):
   <button type="button" class="btn icon" data-action="next" aria-label="Próxima cena">▶</button>
 </div>
 
-<script type="module" src="js/main.js?v=202612020009"></script>
+<script type="module" src="js/main.js?v=202612020034"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // Checagens de otimalidade: ciclos de custo negativo no residual.
-import { buildArcs, residualCap } from '../core/residual.js?v=202612020009';
+import { buildArcs, residualCap } from '../core/residual.js?v=202612020034';
 
 /**
  * Procura um ciclo de custo negativo no residual de `flow`.
