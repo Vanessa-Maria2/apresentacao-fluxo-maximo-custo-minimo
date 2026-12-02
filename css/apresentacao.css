@@ -90,8 +90,8 @@ html.pres { font-size: 24px; }
 
 /* ---------- 2. Sumário ---------- */
 .modo-apresentacao .sumario { display: grid; grid-template-columns: 620px 1fr; gap: 30px; align-items: center; flex: 1; min-height: 0; }
-.modo-apresentacao .toc { gap: 18px; }
-.modo-apresentacao .toc a { padding: 12px 18px; grid-template-columns: 52px 1fr; }
+.modo-apresentacao .toc { gap: 10px; }
+.modo-apresentacao .toc a { padding: 7px 18px; grid-template-columns: 52px 1fr; }
 .modo-apresentacao .toc a::before { width: 44px; height: 44px; font-size: 22px; }
 .modo-apresentacao .toc a b { font-size: 27px; line-height: 1.25; }
 .modo-apresentacao .toc a span { font-size: 22px; }
@@ -293,3 +293,16 @@ html.pres { font-size: 24px; }
 .modo-apresentacao .w7 .graph .edge-label, .modo-apresentacao .w7 .graph .edge-label-bg { font-size: 28px; }
 .modo-apresentacao .w7 .graph .node-label { font-size: 26px; }
 .modo-apresentacao .w8 .graph .edge-label, .modo-apresentacao .w8 .graph .edge-label-bg { font-size: 24px; }
+
+/* ---------- última cena: Aplicações (um exemplo por vez; o grafo do exemplo ativo fica grande à direita) ---------- */
+.modo-apresentacao #cena-aplicacoes .app-cards { position: relative; display: grid; grid-template-columns: 470px; align-content: start; gap: 12px; flex: 1; min-height: 0; }
+.modo-apresentacao #cena-aplicacoes .app-card { padding: 10px 18px; gap: 4px; cursor: pointer; font-size: 22px; line-height: 1.35; color: var(--muted); }
+.modo-apresentacao #cena-aplicacoes .app-card h3 { font-size: 27px; color: var(--ink-2); }
+.modo-apresentacao #cena-aplicacoes .app-card p { margin: 0; }
+.modo-apresentacao #cena-aplicacoes .app-card.ativo { border-color: var(--path); border-width: 2px; background: var(--path-bg); color: var(--ink); cursor: default; }
+.modo-apresentacao #cena-aplicacoes .app-card.ativo h3 { color: var(--path); }
+.modo-apresentacao #cena-aplicacoes .app-card .model { display: none; font-size: 21px; color: var(--ink-2); }
+.modo-apresentacao #cena-aplicacoes .app-card.ativo .model { display: block; }
+.modo-apresentacao #cena-aplicacoes .app-card .panel { display: none; }
+.modo-apresentacao #cena-aplicacoes .app-card.ativo .panel { display: flex; position: absolute; left: 494px; right: 0; top: 0; bottom: 0; align-items: center; padding: 6px 10px; }
+.modo-apresentacao #cena-aplicacoes .graph .node-label.long { font-size: 17px; }

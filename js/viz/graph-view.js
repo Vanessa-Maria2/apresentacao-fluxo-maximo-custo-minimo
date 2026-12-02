@@ -2,8 +2,8 @@
 // Um "modelo" descreve o que desenhar:
 //   { nodes: [{ id, x, y, cls?, badge? }], edges: [{ key, from, to, label: [{text, cls}], cls: [], title? }] }
 // networkModel() e residualModel() traduzem o estado do algoritmo nesse modelo.
-import { buildArcs, residualCap } from '../core/residual.js?v=202612020034';
-import { edgeName } from '../core/network.js?v=202612020034';
+import { buildArcs, residualCap } from '../core/residual.js?v=202612020112';
+import { edgeName } from '../core/network.js?v=202612020112';
 
 const NS = 'http://www.w3.org/2000/svg';
 const R = 22;
@@ -189,7 +189,7 @@ export function networkModel(net, flow, opts = {}) {
       // modo compacto (redes densas): só o custo nas arestas com custo, só a capacidade nas demais
       if (compact) label = e.cost !== 0 ? [{ text: `[${num(e.cost)}]`, cls: 'lbl-cost' }] : [{ text: `${e.cap}`, cls: 'lbl-cap' }];
       return {
-        key: `e${i}`, from: e.from, to: e.to, label, cls, labelAt: compact && e.cost !== 0 ? 0.3 : undefined,
+        key: `e${i}`, from: e.from, to: e.to, label, cls, labelAt: e.labelAt ?? (compact && e.cost !== 0 ? 0.3 : undefined),
         title: `${edgeName(e)}: fluxo ${f} de capacidade ${e.cap}${showCost ? `, custo ${e.cost} por unidade` : ''}${f === e.cap && e.cap > 0 ? ' (saturada)' : ''}`,
       };
     }),

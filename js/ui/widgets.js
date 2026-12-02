@@ -1,14 +1,14 @@
 // Componentes interativos pequenos (W1–W8), usados nas seções da página.
-import { createGraphView, networkModel, residualModel, weightedModel, fmtDist } from '../viz/graph-view.js?v=202612020034';
-import { renderPseudocode } from '../viz/pseudocode-view.js?v=202612020034';
-import { pseudocodeFor, run } from '../algorithms/augment.js?v=202612020034';
-import { buildArcs, residualCap, applyPath, pathNodes, minCut } from '../core/residual.js?v=202612020034';
-import { ICONES } from '../../data/icones.js?v=202612020034';
-import { flowCost, flowValue, balance, edgeName } from '../core/network.js?v=202612020034';
-import { findNegativeCycle, cycleCost, pushCycle } from '../algorithms/verify.js?v=202612020034';
-import { dijkstraSteps, bellmanFordSteps } from '../algorithms/shortest-path.js?v=202612020034';
-import { DIAMOND, DIAMOND_FLOWS, worstCase, DIJKSTRA_TRAP, PRESETS } from '../../data/networks.js?v=202612020034';
-import { registerStepper, h, refs } from './stepper.js?v=202612020034';
+import { createGraphView, networkModel, residualModel, weightedModel, fmtDist } from '../viz/graph-view.js?v=202612020112';
+import { renderPseudocode } from '../viz/pseudocode-view.js?v=202612020112';
+import { pseudocodeFor, run } from '../algorithms/augment.js?v=202612020112';
+import { buildArcs, residualCap, applyPath, pathNodes, minCut } from '../core/residual.js?v=202612020112';
+import { ICONES } from '../../data/icones.js?v=202612020112';
+import { flowCost, flowValue, balance, edgeName } from '../core/network.js?v=202612020112';
+import { findNegativeCycle, cycleCost, pushCycle } from '../algorithms/verify.js?v=202612020112';
+import { dijkstraSteps, bellmanFordSteps } from '../algorithms/shortest-path.js?v=202612020112';
+import { DIAMOND, DIAMOND_FLOWS, worstCase, DIJKSTRA_TRAP, PRESETS } from '../../data/networks.js?v=202612020112';
+import { registerStepper, h, refs } from './stepper.js?v=202612020112';
 
 // ---------- estáticos ----------
 export function staticGraph(el) {
@@ -827,7 +827,24 @@ export function fillIcons(root = document) {
   root.querySelectorAll('[data-icone]').forEach((n) => { n.innerHTML = ICONES[n.dataset.icone] || ''; });
 }
 
+// ---------- “Aplicações”: na apresentação, um exemplo por vez com o grafo grande ----------
+export function wAplicacoes(el) {
+  const cards = [...el.querySelectorAll('.app-card')];
+  let k = 0;
+  const set = (n) => {
+    const m = Math.max(0, Math.min(cards.length - 1, n));
+    if (m === k && cards[k].classList.contains('ativo')) return false;
+    k = m;
+    cards.forEach((c, i) => c.classList.toggle('ativo', i === k));
+    return true;
+  };
+  cards.forEach((c, i) => c.addEventListener('click', (ev) => { if (!ev.target.closest('button')) set(i); }));
+  registerStepper(el, { next: () => set(k + 1), prev: () => set(k - 1), enter: (dir) => { k = -1; set(dir < 0 ? cards.length - 1 : 0); } });
+  set(0);
+}
+
 export const WIDGETS = {
+  aplicacoes: wAplicacoes,
   ff: wFF,
   estradas: wEstradas,
   pedagio: wPedagio,

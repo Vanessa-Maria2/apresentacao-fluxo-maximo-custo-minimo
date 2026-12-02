@@ -2,7 +2,7 @@
 
 Material da apresentação de Grafos (DIM0549, UFRN). A página tem dois modos:
 
-- **Apresentação** (`?modo=apresentacao`): 17 cenas (os slides do roteiro; o simulador cobre os slides 15 e 16, e “Como achar o caminho mais barato” ficou só no Modo Estudo), cerca de 20 min. Cada cena é um palco 16:9 de 1280 × 720 px escalado para a tela: no projetor, tudo cabe sem rolar.
+- **Apresentação** (`?modo=apresentacao`): 18 cenas (os slides do roteiro mais “Aplicações” no fim; o simulador cobre os slides 15 e 16, e “Como achar o caminho mais barato” ficou só no Modo Estudo), cerca de 21 min e meio. Cada cena é um palco 16:9 de 1280 × 720 px escalado para a tela: no projetor, tudo cabe sem rolar.
 - **Estudo** (`?modo=estudo`): todas as seções abertas, com explicações, exercícios, glossário e referências.
 
 Os algoritmos rodam de verdade no navegador: o simulador aceita qualquer rede editada.

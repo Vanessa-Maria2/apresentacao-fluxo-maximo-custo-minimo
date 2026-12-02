@@ -1,5 +1,5 @@
 // Modo Apresentação (cenas em tela cheia, passador, cronômetro, notas) e Modo Estudo (rolagem, menu lateral).
-import { stepperFor } from './stepper.js?v=202612020034';
+import { stepperFor } from './stepper.js?v=202612020112';
 
 const body = document.body;
 let scenes = [];
