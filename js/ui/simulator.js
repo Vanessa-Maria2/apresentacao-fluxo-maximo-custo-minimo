@@ -1,13 +1,13 @@
 // Simulador completo: executa os algoritmos de verdade sobre a rede atual
 // e permite percorrer o rastro passo a passo, comparar e editar a rede.
-import { run, pseudocodeFor } from '../algorithms/augment.js?v=202612020112';
-import { STRATEGIES } from '../algorithms/search.js?v=202612020112';
-import { createGraphView, networkModel, residualModel, fmtDist } from '../viz/graph-view.js?v=202612020112';
-import { renderPseudocode } from '../viz/pseudocode-view.js?v=202612020112';
-import { Player } from './player.js?v=202612020112';
-import { registerStepper, h, refs } from './stepper.js?v=202612020112';
-import { cloneNetwork, validateNetwork, edgeName } from '../core/network.js?v=202612020112';
-import { PRESETS } from '../../data/networks.js?v=202612020112';
+import { run, pseudocodeFor } from '../algorithms/augment.js?v=202612020120';
+import { STRATEGIES } from '../algorithms/search.js?v=202612020120';
+import { createGraphView, networkModel, residualModel, fmtDist } from '../viz/graph-view.js?v=202612020120';
+import { renderPseudocode } from '../viz/pseudocode-view.js?v=202612020120';
+import { Player } from './player.js?v=202612020120';
+import { registerStepper, h, refs } from './stepper.js?v=202612020120';
+import { cloneNetwork, validateNetwork, edgeName } from '../core/network.js?v=202612020120';
+import { PRESETS } from '../../data/networks.js?v=202612020120';
 
 const ALGOS = ['ssp', 'bfs', 'dfs', 'dijkstra', 'longest'];
 const PRESET_LABELS = {

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fluxo máximo de custo mínimo — Grafos (DIM0549) · UFRN</title>
 <meta name="description" content="Página interativa sobre o problema do fluxo máximo de custo mínimo: redes de fluxo, Ford-Fulkerson, Edmonds-Karp, Successive Shortest Path e um simulador passo a passo.">
-<link rel="stylesheet" href="css/tokens.css?v=202612020112">
-<link rel="stylesheet" href="css/main.css?v=202612020112">
-<link rel="stylesheet" href="css/graph.css?v=202612020112">
-<link rel="stylesheet" href="css/apresentacao.css?v=202612020112">
+<link rel="stylesheet" href="css/tokens.css?v=202612020120">
+<link rel="stylesheet" href="css/main.css?v=202612020120">
+<link rel="stylesheet" href="css/graph.css?v=202612020120">
+<link rel="stylesheet" href="css/apresentacao.css?v=202612020120">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='6' cy='16' r='4' fill='%236d28d9'/%3E%3Ccircle cx='26' cy='16' r='4' fill='%236d28d9'/%3E%3Cpath d='M10 16h12' stroke='%236d28d9' stroke-width='3'/%3E%3C/svg%3E">
 </head>
 <body class="modo-estudo">
@@ -46,7 +46,6 @@
   </ol>
   <p class="side-title">Estudo</p>
   <ol>
-    <li><a href="#busca">Dijkstra × Bellman-Ford</a></li>
     <li><a href="#estudo">Pseudocódigos comentados</a></li>
     <li><a href="#resumo">Resumo comparativo</a></li>
     <li><a href="#resolvidos">Exemplos resolvidos</a></li>
@@ -511,32 +510,6 @@
 </section>
 
 
-<!-- ===================== COMO ACHAR O CAMINHO MAIS BARATO (só no Modo Estudo) ===================== -->
-<section id="busca" class="secao study-only">
-  <div class="scene-estudo" id="cena-busca">
-    <p class="kicker">Material de estudo</p>
-    <h2>Como achar o caminho mais barato: Dijkstra × Bellman-Ford</h2>
-    <div class="busca-cards">
-      <div class="bc no"><b>BFS</b> <span class="veredito">não serve</span><p>Ignora os custos.</p></div>
-      <div class="bc no"><b>Dijkstra</b> <span class="veredito">não serve</span><p>Pode fixar a distância de um vértice cedo demais quando há custos negativos.</p></div>
-      <div class="bc yes"><b><span class="term" data-term="Bellman-Ford">Bellman-Ford</span></b> <span class="veredito">serve</span><p>Testa todas as arestas em cada rodada; com V − 1 rodadas, as distâncias ficam certas.</p></div>
-    </div>
-    <p class="busca-nota">Um grafo pequeno com uma aresta negativa, como as voltas do residual:</p>
-    <div data-widget="w7"></div>
-    <p class="callout fix study"><b>Sobre a rede do losango:</b> nela, Dijkstra <em>não</em> erraria — antes da iteração 4, <b>a</b> só é alcançável passando por <b>b</b>, então Dijkstra fixa b (4) antes de a (3). O exemplo acima é um caso em que ele realmente erra.</p>
-    <details class="study"><summary>Dijkstra com potenciais: o que se usa na prática</summary>
-      <p>Dá para usar Dijkstra se transformarmos os custos. Guarde um <span class="term" data-term="potencial">potencial</span> π(v) em cada vértice (por exemplo, a distância de s a v na iteração anterior) e use o <span class="term" data-term="custo reduzido">custo reduzido</span> p'(u, v) = p(u, v) + π(u) − π(v).</p>
-      <ul>
-        <li>Todo caminho de s a t tem seu custo deslocado pela mesma constante π(s) − π(t): o caminho mais barato continua o mesmo.</li>
-        <li>Com π = distâncias corretas, todos os custos reduzidos no residual ficam ≥ 0, e Dijkstra passa a ser correto.</li>
-        <li>Essa técnica aparece em Edmonds e Karp (1972). Cada iteração cai de O(V · E) (Bellman-Ford) para O(E log V) (Dijkstra com heap).</li>
-      </ul>
-      <p>No simulador (Modo Estudo), escolha “Custo mínimo (Dijkstra + potenciais)”: o resultado é o mesmo do Bellman-Ford.</p>
-      <p><b>Complexidade do SSP.</b> Com capacidades inteiras, cada iteração envia pelo menos 1 unidade: no máximo F iterações (F = valor do fluxo). Com Bellman-Ford, O(F · V · E); com Dijkstra e potenciais, O(F · E log V). Os dois são pseudo-polinomiais: escolher o mais barato não é escolher o mais curto, e o limite de Edmonds-Karp deixa de valer. Algoritmos polinomiais usam escala de capacidades ou de custos (Edmonds e Karp, 1972; Goldberg e Tarjan; Orlin) — ver a linha do tempo.</p>
-    </details>
-  </div>
-</section>
-
 <section id="estudo" class="secao study-only">
   <p class="kicker">Material de estudo</p>
   <h2>Pseudocódigos comentados</h2>
@@ -623,11 +596,9 @@ BellmanFord(residual, s):
   <div class="faq">
     <details><summary>Por que a volta tem custo negativo?</summary><p>Usar a volta v→u significa desfazer uma unidade que passava por u→v. Essa unidade tinha pago p; desfazê-la devolve p. Por isso a volta custa −p.</p></details>
     <details><summary>Edmonds-Karp dá o menor custo?</summary><p>Não. Ele escolhe o caminho com menos arestas e ignora custos. Na rede do losango, termina com custo 28, contra 25 do ótimo.</p></details>
-    <details><summary>Por que não usar Dijkstra?</summary><p>Dijkstra puro pode errar com custos negativos, e o residual tem custos negativos nas voltas. Com potenciais (custos reduzidos), todos os custos ficam ≥ 0 e Dijkstra passa a funcionar. É a versão usada na prática.</p></details>
     <details><summary>E se eu quiser mandar só d unidades?</summary><p>Rode o mesmo algoritmo e pare quando o fluxo chegar a d (na última iteração, envie só o que falta). Cada etapa do SSP já é ótima para a quantidade enviada até ali.</p></details>
     <details><summary>O SSP é polinomial?</summary><p>Não em geral: o número de iterações pode chegar ao valor do fluxo F. Há variantes polinomiais com escala de capacidades ou de custos, e algoritmos fortemente polinomiais (Tardos, 1985; Orlin, 1993).</p></details>
     <details><summary>E se a rede tiver custos negativos?</summary><p>Se não houver ciclo de custo negativo, o SSP com Bellman-Ford funciona. Se houver, o fluxo zero já não é ótimo para valor 0, e é preciso cancelar esses ciclos antes. O simulador avisa quando isso acontece.</p></details>
-    <details><summary>Ford-Fulkerson sempre termina?</summary><p>Com capacidades inteiras ou racionais, sim. Com capacidades irracionais, pode não terminar (Zwick, 1995, mostrou exemplos com só 6 vértices).</p></details>
   </div>
 
   <h2 id="glossario">Glossário</h2>
@@ -657,6 +628,6 @@ BellmanFord(residual, s):
   <button type="button" class="btn icon" data-action="next" aria-label="Próxima cena">▶</button>
 </div>
 
-<script type="module" src="js/main.js?v=202612020112"></script>
+<script type="module" src="js/main.js?v=202612020120"></script>
 </body>
 </html>

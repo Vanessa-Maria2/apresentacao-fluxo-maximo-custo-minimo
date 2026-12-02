@@ -125,12 +125,6 @@ export const QUIZ = [
     preset: 'diamond',
   },
   {
-    q: 'Por que não usar Dijkstra puro para achar o caminho mais barato no residual?',
-    options: ['As voltas têm custo negativo, e Dijkstra pode fixar uma distância cedo demais', 'Dijkstra só funciona em grafos não dirigidos', 'Dijkstra não acha caminhos, só distâncias', 'Porque Dijkstra é mais lento que Bellman-Ford'],
-    answer: 0,
-    why: 'Dijkstra considera definitiva a distância do vértice que fixa. Uma aresta negativa vista depois poderia baixá-la. Com potenciais (custos reduzidos ≥ 0), Dijkstra volta a servir.',
-  },
-  {
     q: 'Na rede 1000/1 (pior caso), quantas iterações faz Edmonds-Karp?',
     options: ['2', '1000', '2000', 'Depende da sorte'],
     answer: 0,
@@ -161,11 +155,5 @@ export const QUIZ = [
     options: ['O(F · V · E): pseudo-polinomial', 'O(V · E²), como Edmonds-Karp', 'O(E log V)', 'Exponencial no número de vértices'],
     answer: 0,
     why: 'Cada iteração custa O(V · E) e manda pelo menos 1 unidade (capacidades inteiras), então há no máximo F iterações. Escolher o mais barato não é escolher o mais curto: o limite de Edmonds-Karp não vale aqui.',
-  },
-  {
-    q: 'Ford-Fulkerson sempre termina?',
-    options: ['Com capacidades inteiras (ou racionais), sim; com capacidades irracionais, pode não terminar', 'Sim, sempre', 'Só com BFS', 'Nunca em redes com ciclos'],
-    answer: 0,
-    why: 'Com inteiros, cada iteração aumenta o fluxo em pelo menos 1. Com capacidades irracionais há redes em que o método não para; a menor conhecida tem 6 vértices e 8 arestas (Zwick, 1995).',
   },
 ];
